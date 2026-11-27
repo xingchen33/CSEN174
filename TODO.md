@@ -6,7 +6,7 @@ Anything with a OPT comment should be considered for optimization/refactoring
 
 # Overarching TODOs
 ## Get a playable final project
-- Condition cards for those logic cards
+- Condition card bugs? I swear sometimes it attacks and we don't react
 - Some kind of animation or summary of what happened each turn
 - Stage rewards
 - Add ALL cards / effects / enemies from the sheet
@@ -17,10 +17,9 @@ Anything with a OPT comment should be considered for optimization/refactoring
 - Items
 - Tutorial / writeup of sorts
 ## UI fixes
-- Sizing / positioning of everything (the site currently looks best at 140% zoom)
+- Damage should display post-calculation
+- Color text based on attribute
 - Much of the UI is in absolute right now; I'm sorry. If we could fix that it might be ideal for us.
-- Card text is too far left for most cards (whatever fixes this for fireball should be standard, not per-card)
-- Card text can overflow (while loop)
 - Images for If / While / Pointer are placeholders, do we want to finalize them?
 ## Things for a grade
 - Refactor
