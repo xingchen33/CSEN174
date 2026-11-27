@@ -17,8 +17,6 @@ Anything with a OPT comment should be considered for optimization/refactoring
 - Items
 - Tutorial / writeup of sorts
 ## UI fixes
-- Damage should display post-calculation
-- Color text based on attribute
 - Much of the UI is in absolute right now; I'm sorry. If we could fix that it might be ideal for us.
 - Images for If / While / Pointer are placeholders, do we want to finalize them?
 ## Things for a grade

@@ -53,6 +53,36 @@ export default class Enemy extends Entity {
     return 0;
   }
 
+  // Project the damage this enemy's current move will deal to a target.
+  getDamageBreakdownAgainst(target, includeBlock = true) {
+    if (!target || this.isDead() || !this.nextMove?.damage) {
+      return [];
+    }
+
+    const damageByHit = [];
+    let remainingBlock = includeBlock
+      ? (target.block ?? target.blockPts ?? 0)
+      : 0;
+    const defense = target.statuses?.defense ?? 0;
+    const hits = this.nextMove.hits ?? 1;
+
+    for (let i = 0; i < hits; i++) {
+      const damage = this.getAttackDamage();
+      const blocked = Math.min(remainingBlock, damage);
+      remainingBlock -= blocked;
+      damageByHit.push(Math.max(0, damage - blocked - defense));
+    }
+
+    return damageByHit;
+  }
+
+  getDamageAgainst(target) {
+    return this.getDamageBreakdownAgainst(target).reduce(
+      (total, damage) => total + damage,
+      0,
+    );
+  }
+
   useMove(player, enemies) {
     if (!this.nextMove || this.isDead()) {
       return;
@@ -68,7 +98,7 @@ export default class Enemy extends Entity {
 
     const hits = move.hits ?? 1;
     for (let i = 0; i < hits; i++) {
-      let hitDamage = move.damage ?? 0;
+      let hitDamage = this.getAttackDamage();
       player.damage(hitDamage);
     }
 
@@ -92,11 +122,9 @@ export default class Enemy extends Entity {
     if (move.selfEffects) {
       if (move.selfEffects.power) {
         this.buff("power", move.selfEffects.power);
-        this.buff("power", move.selfEffects.power);
       }
       if (move.selfEffects.defense) {
         this.buff("defense", move.selfEffects.defense);
-        this.buff("defense", move.selfEffects.power);
       }
     }
 

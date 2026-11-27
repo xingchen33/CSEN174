@@ -518,9 +518,27 @@ function updateEnemyAction(enemy, enemyElement) {
 
   const actionParts = [];
   if (move.damage != null) {
-    actionParts.push(
-      `Attack ${move.damage}${move.hits > 1 ? ` x${move.hits}` : ""}`,
-    );
+    const hits = move.hits ?? 1;
+    // Block is temporary HP, so it should not reduce the displayed attack
+    // value. Defense still changes the damage number.
+    const damageByHit = enemy.getDamageBreakdownAgainst(stage.player, false);
+    const sameDamagePerHit =
+      damageByHit.length > 0 && damageByHit.every((damage) => damage === damageByHit[0]);
+    const damageText = damageByHit.length === 0
+      ? "0"
+      : sameDamagePerHit
+        ? String(damageByHit[0])
+        : damageByHit.join(" + ");
+    const attack = document.createElement("span");
+    attack.textContent = `Attack ${damageText}${hits > 1 ? ` (${hits} hits)` : ""}`;
+    const baseDamage = Number(move.damage);
+    const modifiedDamage = enemy.getAttackDamage();
+    if (modifiedDamage < baseDamage) {
+      attack.classList.add("enemy-damage-debuffed");
+    } else if (modifiedDamage > baseDamage) {
+      attack.classList.add("enemy-damage-buffed");
+    }
+    actionParts.push(attack);
   }
 
   if (move.selfEffects) {
@@ -541,8 +559,22 @@ function updateEnemyAction(enemy, enemyElement) {
     actionParts.push(`Heal ${amount}`);
   }
 
-  enemyElement.actionLabel.textContent =
-    actionParts.join(" · ") || "Unknown action";
+  enemyElement.actionLabel.replaceChildren();
+  if (actionParts.length === 0) {
+    enemyElement.actionLabel.textContent = "Unknown action";
+    return;
+  }
+
+  actionParts.forEach((part, index) => {
+    if (index > 0) {
+      enemyElement.actionLabel.append(" · ");
+    }
+    if (typeof part === "string") {
+      enemyElement.actionLabel.append(part);
+    } else {
+      enemyElement.actionLabel.appendChild(part);
+    }
+  });
 }
 
 function renderStageViews() {

@@ -23,6 +23,14 @@
     white-space: nowrap;
 }
 
+.enemy-damage-debuffed {
+    color: #ff5c5c;
+}
+
+.enemy-damage-buffed {
+    color: #6cff8a;
+}
+
 .entity-statuses {
     position: absolute;
     top: 118%;
