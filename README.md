@@ -1,7 +1,8 @@
-# Architecture
-We REALLY want a separation of UI and backend code.
-This was not the case in the past. Most of the UI code has been fully deleted. You can check out the older versions on GitHub to recover this.
+# Mechanics explanation
+This game functions similarly to "Slay The Spire"
+You use your energy (circle in the bottom left) to cast spells (from your "card hand").
+These spells target entities (either the player or the enemy), with the goal of reducing the HP of the enemies to zero before they do the same to you.
 
-Backend classes are for DATA ONLY. UI does not need to be included in them, and should not be since it makes it easier to test them.
-
-Also, we should have some native HTML structure; the game looks mostly static, so defining a few elements and adding to them should work fine.
+## Glossary
+Power: Having higher power means your hits deal more damage. Can be negative.
+Defense: Having higher defense means hits against you deal less damage. Can be negative.
