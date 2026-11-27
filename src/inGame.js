@@ -381,6 +381,10 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
   statuses.classList.add("entity-statuses");
   characterBase.appendChild(statuses);
 
+  const eventLog = document.createElement("div");
+  eventLog.classList.add("entity-event-log");
+  characterBase.appendChild(eventLog);
+
   const healthBar = document.createElement("div");
   healthBar.classList.add("health-bar-base");
 
@@ -395,6 +399,7 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
 
   characterBase.healthBar = { fill: healthFill, label: healthLabel };
   characterBase.statusDisplay = statuses;
+  characterBase.eventLog = eventLog;
 
   if (baseClass === "player-base") {
     document.getElementById("player-energy")?.remove();
@@ -616,6 +621,39 @@ window.refreshHealthBars = () => {
 };
 window.refreshHands = renderHands;
 
+function showTurnEvents() {
+  stage.turnEvents.forEach(({ entity, messages }) => {
+    const view = entity === stage.player
+      ? playerView
+      : enemyViews.find(({ character }) => character === entity)?.element;
+    if (!view?.eventLog) {
+      return;
+    }
+
+    const log = view.eventLog;
+    log.eventVersion = (log.eventVersion ?? 0) + 1;
+    const version = log.eventVersion;
+    log.replaceChildren();
+    messages.forEach((message) => {
+      const messageElement = document.createElement("div");
+      messageElement.textContent = message;
+      log.appendChild(messageElement);
+    });
+    log.classList.remove("entity-event-log-fade");
+    // Force the animation to restart when consecutive turns produce events.
+    void log.offsetWidth;
+    log.classList.add("entity-event-log-fade");
+    window.setTimeout(() => {
+      if (log.eventVersion === version) {
+        log.replaceChildren();
+        log.classList.remove("entity-event-log-fade");
+      }
+    }, 2600);
+  });
+}
+
+window.showTurnEvents = showTurnEvents;
+
 // Keep these available while the frontend is being built so controls and
 // renderers can use the active game state.
 window.currentRun = run;
@@ -770,6 +808,7 @@ if (endTurnButton) {
       clearTargetSelection();
     }
     const result = stage.passTurn();
+    showTurnEvents();
     window.refreshHealthBars();
     window.refreshHands();
     window.refreshCode();

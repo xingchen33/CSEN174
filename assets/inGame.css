@@ -184,6 +184,38 @@
     position: absolute;
 }
 
+.entity-event-log {
+    position: absolute;
+    top: -30%;
+    left: -50%;
+    z-index: 8;
+    display: flex;
+    width: 200%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    color: white;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 0 0.1rem 0.2rem black;
+}
+
+.entity-event-log-fade {
+    animation: entity-event-fade 2.5s ease-out forwards;
+}
+
+@keyframes entity-event-fade {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-1.5rem);
+    }
+}
+
 #player-container {
     width: 30%;
     left: 0%

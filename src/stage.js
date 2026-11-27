@@ -13,6 +13,7 @@ export default class Stage {
       cardsPlayed: 0,
       hpHealed: 0,
     };
+    this.turnEvents = [];
   }
 
   // Mostly for debug purposes
@@ -179,9 +180,86 @@ export default class Stage {
     }
   }
 
+  snapshotEntity(entity) {
+    const blockValues = [entity.block, entity.blockPts]
+      .filter((value) => typeof value === "number");
+    return {
+      health: entity.health,
+      // Player and enemy code currently use different names for temporary
+      // health. Track whichever value is active without double-counting them.
+      block: blockValues.length > 0 ? Math.max(...blockValues) : 0,
+      attribute: entity.attribute,
+      statuses: structuredClone(entity.statuses ?? {}),
+    };
+  }
+
+  snapshotEntities(entities = [this.player, ...this.enemies]) {
+    return new Map(entities.map((entity) => [entity, this.snapshotEntity(entity)]));
+  }
+
+  recordTurnChanges(before) {
+    const entities = new Set([
+      ...before.keys(),
+      this.player,
+      ...this.enemies,
+    ]);
+
+    for (const entity of entities) {
+      const oldState = before.get(entity);
+      if (!oldState) {
+        continue;
+      }
+      const newState = this.snapshotEntity(entity);
+      const messages = [];
+
+      const healthChange = newState.health - oldState.health;
+      if (healthChange < 0) {
+        messages.push(`-${Math.abs(healthChange)} HP`);
+      } else if (healthChange > 0) {
+        messages.push(`+${healthChange} HP`);
+      }
+
+      const blockChange = newState.block - oldState.block;
+      if (blockChange < 0) {
+        messages.push(`-${Math.abs(blockChange)} Block`);
+      } else if (blockChange > 0) {
+        messages.push(`+${blockChange} Block`);
+      }
+
+      if (newState.attribute !== oldState.attribute) {
+        messages.push(`Attribute: ${newState.attribute ?? "None"}`);
+      }
+
+      const statuses = new Set([
+        ...Object.keys(oldState.statuses),
+        ...Object.keys(newState.statuses),
+      ]);
+      for (const status of statuses) {
+        const oldValue = oldState.statuses[status] ?? 0;
+        const newValue = newState.statuses[status] ?? 0;
+        if (oldValue !== newValue) {
+          const sign = newValue > oldValue ? "+" : "";
+          messages.push(`${status}: ${sign}${newValue - oldValue}`);
+        }
+      }
+
+      if (messages.length > 0) {
+        const existing = this.turnEvents.find((event) => event.entity === entity);
+        if (existing) {
+          existing.messages.push(...messages);
+        } else {
+          this.turnEvents.push({entity, messages});
+        }
+      }
+    }
+  }
+
   passTurn() {
+    this.turnEvents = [];
+    const beforePlayerActions = this.snapshotEntities();
     const actions = this.player.useMove();
     actions.forEach((action) => this.resolveAction(action));
+    this.recordTurnChanges(beforePlayerActions);
 
     this.enemies = this.enemies.filter((enemy) => !enemy.isDead());
 
@@ -190,6 +268,7 @@ export default class Stage {
     }
     
     
+    const beforeEnemyActions = this.snapshotEntities();
     this.turn = "enemy";
     this.enemies.forEach((enemy) => {
       const healthBeforeAttack = this.player.health;
@@ -205,6 +284,7 @@ export default class Stage {
         }
       }
     });
+    this.recordTurnChanges(beforeEnemyActions);
     if (this.player.isDead()) {
       return "loss";
     }
