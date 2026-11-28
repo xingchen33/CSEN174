@@ -781,7 +781,7 @@ function showRewards() {
   rewardOptions.replaceChildren();
   rewardStatus.textContent = "";
   stage.selectedRewards = [];
-  stage.rewardSets = run.getRewardSets(stage.rewards);
+  stage.rewardSets = run.getRewardSets(stage.rewards, stage.rewardSetCount);
   stage.rewardSets.forEach((rewards, setIndex) => {
     const rewardSet = document.createElement("section");
     rewardSet.classList.add("reward-set");

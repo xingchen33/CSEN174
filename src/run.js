@@ -100,7 +100,14 @@ export default class Run {
       this.playerInfo.attribute,
     );
 
-    let nextStage = new Stage(player, ENEMIES[this.stages.length], REWARDS[this.stages.length]);
+    const stageIndex = this.stages.length;
+    const rewardSetCount = stageIndex === 1 ? 3 : 2;
+    let nextStage = new Stage(
+      player,
+      ENEMIES[stageIndex],
+      REWARDS[stageIndex],
+      rewardSetCount,
+    );
     this.stages.push(nextStage);
 
     return nextStage;
@@ -157,7 +164,7 @@ export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)
 
 const REWARDS = [
   STAGE_ONE_REWARDS,
-  [],
+  STAGE_ONE_REWARDS,
   [],
 ];
 

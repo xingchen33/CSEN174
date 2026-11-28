@@ -1,8 +1,9 @@
 export default class Stage {
-  constructor(player, enemies, rewards) {
+  constructor(player, enemies, rewards, rewardSetCount = 2) {
     this.player = player;
     this.enemies = enemies;
     this.rewards = rewards;
+    this.rewardSetCount = rewardSetCount;
 
     this.turnCount = 0;
     this.turn = "player";

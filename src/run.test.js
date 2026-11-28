@@ -51,3 +51,12 @@ test("reward sets have no duplicates within a set but allow replacement", () => 
     expect(new Set(set.map((reward) => reward.card.name)).size).toBe(set.length);
   });
 });
+
+test("stage two offers three sets from the stage one reward pool", () => {
+  const run = new Run("basic", "basic", 2);
+  run.createNextStage();
+  const stageTwo = run.createNextStage();
+
+  expect(stageTwo.rewardSetCount).toBe(3);
+  expect(stageTwo.rewards).toBe(STAGE_ONE_REWARDS);
+});
