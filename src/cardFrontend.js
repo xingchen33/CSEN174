@@ -1,6 +1,7 @@
 // The card markup used by the original card UI.  Keeping this in one place
 // makes cards rendered in the game use the same structure and CSS as cards
 // rendered elsewhere in the project.
+
 function addClasses(element, ...classes) {
   element.classList.add(...classes);
   return element;
@@ -113,6 +114,13 @@ export function generateVisualCard(card) {
   // A hand card is playable; draw piles use the same card with its back shown.
   base.classList.add("card-selectable");
   block.classList.add("hidden");
+
+  base.addEventListener('mouseenter', ()=> {
+    let flipSound = new Audio('./assets/flip2.mp3')
+    flipSound.volume = Math.floor(Math.random() * 3)/10 + 0.5
+    flipSound.play();
+  })
+
   return base;
 }
 

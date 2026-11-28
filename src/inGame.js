@@ -280,6 +280,7 @@ function selectCodePosition(position) {
   if (!pendingCard) {
     return;
   }
+  new Audio("./assets/click.mp3").play();
 
   pendingCard.position = position;
 
@@ -297,6 +298,7 @@ function selectCodePosition(position) {
       playerView.classList.add("targetable");
       playerView.style.pointerEvents = "auto";
     }
+
     renderCode();
     return;
   }
@@ -824,6 +826,11 @@ function showRewards() {
 if (endTurnButton) {
   endTurnButton.textContent = "End Turn";
   endTurnButton.addEventListener("click", () => {
+    let clickSound = new Audio('./assets/click.mp3');
+    clickSound.volume = 0.5;
+    clickSound.play();
+
+
     if (pendingCard) {
       clearTargetSelection();
     }
