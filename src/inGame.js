@@ -367,13 +367,6 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
   name.textContent = label;
   characterBase.appendChild(name);
 
-  const attribute = document.createElement("p");
-  attribute.classList.add("entity-attribute");
-  attribute.textContent = character.attribute
-    ? character.attribute.charAt(0).toUpperCase() + character.attribute.slice(1)
-    : "Unknown attribute";
-  characterBase.appendChild(attribute);
-
   const statuses = document.createElement("div");
   statuses.classList.add("entity-statuses");
   characterBase.appendChild(statuses);
@@ -396,14 +389,19 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
 
   const attributeIcon = document.createElement("img");
   attributeIcon.classList.add("entity-attribute-icon");
-  attributeIcon.setAttribute("aria-hidden", "true");
+  attributeIcon.tabIndex = 0;
   characterBase.appendChild(attributeIcon);
+
+  const attributeTooltip = document.createElement("span");
+  attributeTooltip.classList.add("entity-attribute-tooltip");
+  attributeTooltip.hidden = true;
+  characterBase.appendChild(attributeTooltip);
 
   characterBase.healthBar = { fill: healthFill, label: healthLabel };
   characterBase.statusDisplay = statuses;
   characterBase.eventLog = eventLog;
-  characterBase.attributeDisplay = attribute;
   characterBase.attributeIcon = attributeIcon;
+  characterBase.attributeTooltip = attributeTooltip;
 
   if (baseClass === "player-base") {
     document.getElementById("player-energy")?.remove();
@@ -483,20 +481,16 @@ function updateHealthBar(character, characterBase) {
     characterBase.healthBar.fill.classList.remove("lowHealth")
   characterBase.healthBar.fill.style.width = `${percentage}%`;
   characterBase.healthBar.label.textContent = `${character.health} / ${character.maxHealth}`;
-  if (characterBase.attributeDisplay) {
+  if (characterBase.attributeIcon) {
     const attributeName = character.attribute?.toLowerCase();
     const hasIcon = ["dark", "light", "natural", "void"].includes(attributeName);
-    characterBase.attributeDisplay.textContent = hasIcon
-      ? attributeName.charAt(0).toUpperCase() + attributeName.slice(1)
-      : "Unknown attribute";
-    if (characterBase.attributeIcon) {
-      characterBase.attributeIcon.hidden = !hasIcon;
-      if (hasIcon) {
-        characterBase.attributeIcon.src = `./assets/${attributeName}.png`;
-        characterBase.attributeIcon.alt = `${
-          attributeName.charAt(0).toUpperCase() + attributeName.slice(1)
-        } attribute`;
-      }
+    characterBase.attributeIcon.hidden = !hasIcon;
+    characterBase.attributeTooltip.hidden = !hasIcon;
+    if (hasIcon) {
+      const displayName = attributeName.charAt(0).toUpperCase() + attributeName.slice(1);
+      characterBase.attributeIcon.src = `./assets/${attributeName}.png`;
+      characterBase.attributeIcon.alt = `${displayName} attribute`;
+      characterBase.attributeTooltip.textContent = displayName;
     }
   }
   updateStatusDisplay(character, characterBase);

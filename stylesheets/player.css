@@ -35,21 +35,6 @@
     top: 112%;
 }
 
-.entity-attribute {
-    position: absolute;
-    top: -10%;
-    left: 0;
-    width: 100%;
-    margin: 0;
-    color: #f5dd9a;
-    text-align: center;
-    text-shadow: 0 0.1rem 0.2rem black;
-    font-size: 0.95rem;
-    font-style: italic;
-    font-weight: bold;
-    z-index: 1;
-}
-
 .player-base .entity-statuses {
     position: absolute;
     top: 114%;
@@ -64,11 +49,4 @@
 .player-base.targetable {
     cursor: crosshair;
     filter: drop-shadow(0 0 0.75rem #f5dd9a);
-}
-
-.player-image:hover ~ .player-base-name, .player-image:hover ~ .entity-attribute{
-    opacity: 1;
-}
-.player-base-name, .entity-attribute{
-    opacity: 0;
 }

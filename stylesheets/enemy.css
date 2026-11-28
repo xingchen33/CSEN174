@@ -85,10 +85,3 @@
 .enemy-base-health {
     top: 102%;
 }
-
-.enemy-image:hover ~ .enemy-base-name, .enemy-image:hover ~ .entity-attribute{
-    opacity: 1;
-}
-.enemy-base-name, .entity-attribute{
-    opacity: 0;
-}

@@ -53,3 +53,29 @@
 .entity-attribute-icon[hidden] {
     display: none;
 }
+
+.entity-attribute-tooltip {
+    position: absolute;
+    top: calc(100% + 1.8rem);
+    left: calc(10% + var(--healthBarWidth) + 0.35rem);
+    z-index: 10001;
+    display: none;
+    padding: 0.25rem 0.45rem;
+    border: 0.1rem solid #171717;
+    border-radius: 0.25rem;
+    background: #fff8dd;
+    color: #171717;
+    font-size: 0.75rem;
+    font-weight: bold;
+    white-space: nowrap;
+    box-shadow: 0 0.15rem 0.3rem #0008;
+}
+
+.entity-attribute-tooltip[hidden] {
+    display: none;
+}
+
+.entity-attribute-icon:hover + .entity-attribute-tooltip,
+.entity-attribute-icon:focus + .entity-attribute-tooltip {
+    display: block;
+}
