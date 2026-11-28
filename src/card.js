@@ -1140,7 +1140,7 @@ export const LOGICLIST = {
       false,
       [],
       {
-        front_img: "./assets/demonshand.png",
+        front_img: "./assets/while.png",
         name: {
           "bg-color": "linear-gradient(.90turn, #3dc0c9, #678bae)",
           "text-color": "#000000",
@@ -1174,7 +1174,7 @@ export const LOGICLIST = {
       null,
       [],
       {
-        front_img: "./assets/demonshand.png",
+        front_img: "./assets/pointer.png",
         name: {
           "bg-color": "linear-gradient(.90turn, #3dc0c9, #678bae)",
           "text-color": "#000000",
