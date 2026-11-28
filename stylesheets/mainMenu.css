@@ -18,16 +18,6 @@ body {
     justify-content: center;
 }
 
-#main-menu-background {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    object-fit: cover;
-    filter: brightness(55%);
-    z-index: 1;
-}
-
 #main-menu-content {
     position: relative;
     z-index: 2;
@@ -72,6 +62,10 @@ body {
 
 #menu-background {
     position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    filter: brightness(55%);
+    z-index: 1;
 }

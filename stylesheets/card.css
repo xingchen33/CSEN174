@@ -10,6 +10,7 @@
     max-height: var(--defaultCardMaxHeight);
     height: var(--defaultCardHeight);
     aspect-ratio: 3 / 4;
+    position: relative;
     text-decoration: none;
     transform-style: preserve-3d;
 }
@@ -98,14 +99,14 @@
 }
 
 .card-selectable:hover {
-    border-width: 0.1rem !important;
-    border-radius: 0.5rem !important;
-    outline: 0.3rem solid var(--defaultHoverColor) !important;
-    filter: brightness(110%) !important;
-    max-height: calc(1.05*var(--defaultCardMaxHeight)) !important;
-    height: calc(1.05*var(--defaultCardHeight)) !important;
+    border-width: 0.1rem;
+    border-radius: 0.5rem;
+    outline: 0.3rem solid var(--defaultHoverColor);
+    filter: brightness(110%);
+    max-height: calc(1.05*var(--defaultCardMaxHeight));
+    height: calc(1.05*var(--defaultCardHeight));
     transform: translateY(-5%);
-    z-index: 9999 !important;
+    z-index: 9999;
 }
 
 .flipped {
@@ -124,10 +125,14 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    z-index: 10 !important;
+    z-index: 10;
     font-family: 'Times New Roman', Times, serif;
     font-size: 16px;
     line-height: 1.5;
+}
+
+.card-item.hidden {
+    display: none;
 }
 
 .scaled-down {

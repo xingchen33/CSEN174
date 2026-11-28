@@ -5,7 +5,6 @@
     position: absolute;
     display: flex;
     justify-content: center;
-    bottom: 0%;
     z-index: 2;
 }
 
@@ -65,12 +64,8 @@
     margin: auto;
 }
 
-.enemy-name,
-.enemy-health,
 .enemy-base-name,
-.enemy-base-health,
-.player-base-name,
-.player-base-health {
+.enemy-base-health {
     position: absolute;
     left: 0;
     width: 100%;
@@ -81,19 +76,12 @@
     z-index: 1;
 }
 
-.enemy-name {
-    top: 100%;
-    font-size: 1.25rem;
-    font-weight: bold;
-}
-
 .enemy-base-name {
     top: -20%;
     font-size: 1.25rem;
     font-weight: bold;
 }
 
-.enemy-health,
 .enemy-base-health {
     top: 102%;
 }

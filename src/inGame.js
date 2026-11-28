@@ -20,7 +20,7 @@ function renderHand(deck, containerId, label) {
   heading.textContent = label;
   container.appendChild(heading);
 
-  deck.getSortedCards(deck.hand).forEach((card, index) => {
+  deck.getSortedCards(deck.hand).forEach((card) => {
     const cardElement = generateVisualCard(card);
     if (deck === stage.player.cardDeck || deck === stage.player.logicDeck) {
       cardElement.classList.add("can-play");
@@ -30,7 +30,6 @@ function renderHand(deck, containerId, label) {
     cardElement.style.position = "relative";
     cardElement.style.left = "";
     cardElement.style.top = "";
-    cardElement.style.zIndex = String(index + 1);
     container.appendChild(cardElement);
   });
 }

@@ -41,7 +41,9 @@
     box-sizing: border-box;
 }
 
-#game-over-screen {
+#game-over-screen,
+#victory-screen,
+#reward-screen {
     position: absolute;
     inset: 0;
     z-index: 10;
@@ -51,65 +53,13 @@
     background: rgba(12, 8, 24, 0.72);
 }
 
-#game-over-screen[hidden] {
+#game-over-screen[hidden],
+#victory-screen[hidden],
+#reward-screen[hidden] {
     display: none;
 }
 
-#victory-screen {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(12, 8, 24, 0.72);
-}
-
-#victory-screen[hidden] {
-    display: none;
-}
-
-#victory-panel {
-    min-width: min(24rem, 80vw);
-    padding: 2rem;
-    border: 0.2rem solid #171717;
-    border-radius: 0.7rem;
-    background: rgba(255, 248, 221, 0.98);
-    color: #171717;
-    text-align: center;
-    box-shadow: 0 0.5rem 1rem #000a;
-}
-
-#victory-panel h1,
-#victory-panel p {
-    margin: 0.35rem 0;
-}
-
-#victory-stats-list {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.4rem 1.5rem;
-    margin: 1.5rem auto;
-    text-align: left;
-}
-
-#victory-stats-list dd {
-    margin: 0;
-    font-weight: bold;
-    text-align: right;
-}
-
-#victory-restart-button {
-    padding: 0.65rem 1.2rem;
-    border: 0.15rem solid #171717;
-    border-radius: 0.4rem;
-    background: #493f75;
-    color: white;
-    font-size: 1rem;
-    font-weight: bold;
-    cursor: pointer;
-}
-
+#victory-panel,
 #game-over-panel {
     min-width: min(24rem, 80vw);
     padding: 2rem;
@@ -121,11 +71,14 @@
     box-shadow: 0 0.5rem 1rem #000a;
 }
 
+#victory-panel h1,
+#victory-panel p,
 #game-over-panel h1,
 #game-over-panel p {
     margin: 0.35rem 0;
 }
 
+#victory-stats-list,
 #run-stats-list {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -134,12 +87,14 @@
     text-align: left;
 }
 
+#victory-stats-list dd,
 #run-stats-list dd {
     margin: 0;
     font-weight: bold;
     text-align: right;
 }
 
+#victory-restart-button,
 #play-again-button {
     padding: 0.65rem 1.2rem;
     border: 0.15rem solid #171717;
@@ -149,20 +104,6 @@
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
-}
-
-#reward-screen {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(12, 8, 24, 0.72);
-}
-
-#reward-screen[hidden] {
-    display: none;
 }
 
 #reward-panel {
@@ -236,10 +177,10 @@
 /* Reward cards keep the same size and position when hovered. The normal
    hand-card hover effect should not make a reward card rise out of its set. */
 .reward-option .card-selectable:hover {
-    max-height: var(--defaultCardMaxHeight) !important;
-    height: var(--defaultCardHeight) !important;
-    transform: none !important;
-    z-index: auto !important;
+    max-height: var(--defaultCardMaxHeight);
+    height: var(--defaultCardHeight);
+    transform: none;
+    z-index: auto;
 }
 
 .reward-item-name {
@@ -479,22 +420,6 @@
     cursor: pointer;
 }
 
-#logic-card-draw-pile {
-    left: 5%;
-}
-
-#logic-card-play-hand {
-    left: 14%;
-}
-
-#action-card-draw-pile {
-    left: 85%;
-}
-
-#action-card-play-hand {
-    left: 50%;
-}
-
 .card-hand {
     max-height: var(--cardPileMaxHeight);
     height: var(--cardPileHeight);
@@ -527,6 +452,9 @@
     bottom: 1%;
 }
 
+#logic-card-play-hand {
+    left: 14%;
+}
 
 #action-card-play-hand {
     left: 50%;
@@ -541,6 +469,10 @@
     left: 2%;
 }
 
+#action-card-draw-pile {
+    left: 85%;
+}
+
 .hand-title {
     position: absolute;
     top: -1.2rem;
@@ -552,11 +484,11 @@
 }
 
 .card-base {
-    position: relative;
     flex: 0 0 clamp(100px, 10vw, 150px);
     width: clamp(100px, 10vw, 150px);
     height: var(--defaultCardHeight);
     margin-left: clamp(-5rem, -4vw, -2rem);
+    z-index: 0;
 }
 
 .hand-title + .card-base {
@@ -590,10 +522,6 @@
 .draw-deck > span {
     position: relative;
     z-index: 20;
-}
-
-.draw-deck > strong,
-.draw-deck > span {
     padding: 0.1rem 0.25rem;
     border-radius: 0.2rem;
     background: rgba(20, 12, 42, 0.8);
