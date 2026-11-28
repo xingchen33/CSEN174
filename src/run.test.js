@@ -1,9 +1,21 @@
 import Run, { STAGE_ONE_REWARDS } from "./run.js";
 import Stage from "./stage.js";
+import Player from "./player.js";
+import SimpleDeck from "./simpleDeck.js";
+import CardDeck from "./cardDeck.js";
 import { CARDLIST } from "./card.js";
+import Enemy from "./enemy.js";
 
 test("adding a stage works as expected", () => {
   const run = new Run("basic", "basic", 2);
+  card_deck = new CardDeck("basic");
+  logic_deck = new SimpleDeck("basic");
+  player = new Player(100, 5, card_deck, logic_deck);
+  enemy1 = new Enemy(100, [{ damage: 20 }, { damage: 30 }], "Dummy", "./assets/missing.jpg", {},);
+  enemies = [enemy1];
+  stage_1 = new Stage(player, enemies, []);
+  run.setNextStage(stage_1);
+  expect(run.stages.length).toBe(1);
 });
 
 test("stage one rewards include every playable card", () => {
@@ -60,3 +72,27 @@ test("stage two offers three sets from the stage one reward pool", () => {
   expect(stageTwo.rewardSetCount).toBe(3);
   expect(stageTwo.rewards).toBe(STAGE_ONE_REWARDS);
 });
+
+test("creating the next stage adds a new stage to the run", () => {
+  const run = new Run("basic", "basic", 2);
+  card_deck = new CardDeck("basic");
+  logic_deck = new SimpleDeck("basic");
+  player = new Player(100, 5, card_deck, logic_deck);
+  enemy1 = new Enemy(100, [{ damage: 20 }, { damage: 30 }], "Dummy", "./assets/missing.jpg", {},);
+  enemies = [enemy1];
+  stage_1 = new Stage(player, enemies, []);
+  run.setNextStage(stage_1);
+  const initial_ct = run.stages.length;
+  expect(initial_ct).toBe(1);
+
+  run.createNextStage();
+
+  expect(run.stages.length).toBe(initial_ct + 1);
+})
+
+test("updating stats works", () => {
+  const run = new Run("basic", "basic", 2);
+  run.updateStats({turnsSurvived: 1, damageDone: 100, damageTaken: 10, cardsPlayed: 3,hpHealed: 100})
+  expect(run.stats).toEqual({ turnsSurvived: 1, damageDone: 100, damageTaken: 10, cardsPlayed: 3, hpHealed: 100})
+
+})
