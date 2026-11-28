@@ -79,13 +79,6 @@ export default class Enemy extends Entity {
     return damageByHit;
   }
 
-  getDamageAgainst(target) {
-    return this.getDamageBreakdownAgainst(target).reduce(
-      (total, damage) => total + damage,
-      0,
-    );
-  }
-
   useMove(player, enemies) {
     if (!this.nextMove || this.isDead()) {
       return;
@@ -139,7 +132,7 @@ export default class Enemy extends Entity {
       }
       if (move.allEnemies.defense) {
         enemies.forEach((enemy) => {
-          enemy.buff("defense", move.allEnemies.power);
+          enemy.buff("defense", move.allEnemies.defense);
         });
       }
     }
@@ -151,7 +144,6 @@ export default class Enemy extends Entity {
     }
   }
 
-  // TODO you probably need to redo this
   passTurn() {
     this.getNextMove();
   }
@@ -162,12 +154,6 @@ export const ENEMYLIST = {
     const enemy = structuredClone(ENEMYLIST.enemies[name]);
     Object.setPrototypeOf(enemy, Enemy.prototype);
     return enemy;
-  },
-  pickRandom: () => {
-    var keys = Object.keys(ENEMYLIST.cards);
-    const enemy = ENEMYLIST.cards[keys[(keys.length * Math.random()) << 0]];
-    Object.setPrototypeOf(enemy, Enemy.prototype);
-    return card;
   },
   // Make sure you add all your enemies to this list!
   enemies: {

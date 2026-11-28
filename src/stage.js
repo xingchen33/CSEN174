@@ -22,11 +22,6 @@ export default class Stage {
     };
   }
 
-  // Mostly for debug purposes
-  addEnemy(enemy) {
-    this.enemies.push(enemy);
-  }
-
   getTargets(target) {
     if (target === "all") {
       return [this.player, ...this.enemies];
@@ -51,7 +46,6 @@ export default class Stage {
     }
   }
 
-  // TODO why does this exist; is this not handled elsewhere? 
   dealDamage(target, amount, hits = 1, actionType = "s", attacker = this.player) {
     if (!target || typeof target.damage !== "function") {
       return;
@@ -125,7 +119,6 @@ export default class Stage {
     }
   }
 
-  // TODO this suspiciously doesn't use many other functions
   resolveAction(action) {
     const {key, value, target} = action;
     const targets = this.getTargets(target);
@@ -188,7 +181,6 @@ export default class Stage {
         const card = this.player.cardDeck.graveyard.splice(index, 1)[0];
         this.player.cardDeck.hand.push(card);
       }
-    // TODO this probably isn't picking randomly
     } else if (key === "playNatural") {
       const index = this.player.cardDeck.hand.findIndex(
         (card) => card.tags?.attribute === "natural",
@@ -292,7 +284,7 @@ export default class Stage {
     this.enemies = this.enemies.filter((enemy) => !enemy.isDead());
 
     if (this.enemies.length === 0) {
-      this.turn == "player";
+      this.turn = "player";
       return "win";
     }
     
@@ -339,7 +331,4 @@ export default class Stage {
     return "continue";
   }
 
-  nextTurn() {
-    return this.passTurn();
-  }
 }

@@ -1,3 +1,7 @@
+# How to launch
+Open index.html, which is the main menu.
+If you need to look at the card renders for debug purposes, open cardRenders.html instead.
+
 # Mechanics explanation
 This game functions similarly to "Slay The Spire"
 You use your energy (circle in the bottom left) to cast spells (from your "card hand").

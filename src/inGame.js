@@ -4,15 +4,11 @@ import Player from "./player.js";
 
 // The game entry point creates one run and starts its first stage when the
 // player arrives from the main menu.
-const run = new Run("basic", "basic", 2);
+const run = new Run("basic");
 let stage = run.createNextStage();
 let pendingCard = null;
 let playerView = null;
 let enemyViews = [];
-
-function renderCard(card) {
-  return generateVisualCard(card);
-}
 
 function renderHand(deck, containerId, label) {
   const container = document.getElementById(containerId);
@@ -25,7 +21,7 @@ function renderHand(deck, containerId, label) {
   container.appendChild(heading);
 
   deck.getSortedCards(deck.hand).forEach((card, index) => {
-    const cardElement = renderCard(card);
+    const cardElement = generateVisualCard(card);
     if (deck === stage.player.cardDeck || deck === stage.player.logicDeck) {
       cardElement.classList.add("can-play");
       cardElement.addEventListener("click", () => handleCardClick(card, deck));
@@ -634,7 +630,6 @@ window.refreshHealthBars = () => {
     updateHealthBar(character, element);
   });
 };
-window.refreshHands = renderHands;
 
 function showTurnEvents() {
   stage.turnEvents.forEach(({ entity, messages }) => {

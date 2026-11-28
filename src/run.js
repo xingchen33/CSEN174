@@ -8,19 +8,12 @@ import { ENEMYLIST } from "./enemy.js";
 
 export default class Run {
   /**
-   * @param {string} logicPreset - Which logic deck to use
    * @param {string} cardPreset - Which card deck to use
-   * @param {integer} difficulty - Which difficulty setting to use
    */
-  constructor(logicPreset, cardPreset, difficulty) {
-    // In case we want to display this info anywhere
-    this.presets = { logic: logicPreset, card: cardPreset };
-
-    // You can go crazy here, but I'm thinking this'll work as a simple health mult (/2 so 2 diff is normal),
-    // with maybe some enemy spawning changes as a stretch
-    this.difficulty = difficulty;
-
+  constructor(cardPreset) {
     this.playerInfo = {
+      // Logic cards are unlocked as stages are created, rather than being
+      // selected from a preset at the start of a run.
       logicDeck: new SimpleDeck("empty"),
       cardDeck: new CardDeck(cardPreset),
       maxHealth: 50,
@@ -55,24 +48,6 @@ export default class Run {
     stage.statsRecorded = true;
   }
 
-  generateRandomRewards(enemies) {
-    // Reward guidelines: one reward per enemy, chance of item or card
-    let rewards = [];
-    for (const _ of enemies) {
-      let reward;
-      // ASK this probably should change, just prototyping here
-      if (Math.random() > 0.8) {
-        reward = { item: ITEMLIST.pickRandom() };
-      } else {
-        reward = { card: CARDLIST.pickRandom() };
-      }
-
-      rewards.push(reward);
-    }
-
-    return rewards;
-  }
-
   getRewardSets(rewards, setCount = 2, setSize = 3) {
     return Array.from({ length: setCount }, () => {
       const shuffled = [...rewards];
@@ -86,7 +61,6 @@ export default class Run {
     });
   }
 
-  // TEST
   createNextStage() {
     const stageIndex = this.stages.length;
     const unlockedLogicNames = ["If", "While", "Pointer"].slice(
@@ -131,12 +105,6 @@ export default class Run {
     return nextStage;
   }
 
-  // Mostly(?) for debug purposes
-  setNextStage(stage) {
-    this.stages.push(stage);
-  }
-
-  // TEST
   updateStats(increment, replace = {}) {
     for (const prop in increment) {
       if (prop in this.stats) {
@@ -151,28 +119,10 @@ export default class Run {
     }
   }
 
-  getCurrentStage() {
-    if (this.stages.length == 0) {
-      return null;
-    }
-
-    return this.stages[this.stages.length - 1];
-  }
-
   isFinalStage(stage) {
     return this.stages.indexOf(stage) === ENEMIES.length - 1;
   }
 
-  nextTurn() {
-    let stage = this.getCurrentStage();
-    let result = stage.nextTurn();
-    if (result == "win") {
-      let rewards = this.getCurrentStage().rewards;
-      return rewards;
-    } else if (result == "loss") {
-      return "loss";
-    }
-  }
 }
 
 export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)

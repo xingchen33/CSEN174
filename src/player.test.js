@@ -22,7 +22,7 @@ test("energy depletes when playing cards", () => {
   const card_deck = new CardDeck("basic");
   const logic_deck = new SimpleDeck("basic");
   const player = new Player(100, 5, card_deck, logic_deck);
-  result = player.playCard(0, target);
+  const result = player.playCard(0, target);
   expect(result).toBe(true);
   expect(player.energy).toBeLessThan(5);
 
@@ -79,7 +79,7 @@ test('evaluateCard works as expected', () => {
   const logic_deck_2 = new SimpleDeck("basic");
   const player2 = new Player(100, 10, card_deck_2, logic_deck_2);
   const card2 = player2.logicDeck.hand[0];
-  const locations_2 = player2.getValidPositions("ritual", player2.currentMove, indexset = []);
+  const locations_2 = player2.getValidPositions("ritual", player2.currentMove, []);
   player2.evaluateCard(card2, locations_2[0]);
   expect(player2.energy).toBe(10);
 });

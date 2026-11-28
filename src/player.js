@@ -375,11 +375,6 @@ export const ITEMLIST = {
   pick: (name) => {
     return structuredClone(ITEMLIST.items[name]);
   },
-  pickRandom: () => {
-    var keys = Object.keys(ITEMLIST.items);
-    const item = ITEMLIST.items[keys[(keys.length * Math.random()) << 0]];
-    return item;
-  },
   items: {
     "Rubber Duck": { name: "Rubber Duck" },
     "Leaf Bookmark": {

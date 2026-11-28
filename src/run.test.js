@@ -1,21 +1,10 @@
 import Run, { STAGE_ONE_REWARDS } from "./run.js";
-import Stage from "./stage.js";
-import Player from "./player.js";
-import SimpleDeck from "./simpleDeck.js";
-import CardDeck from "./cardDeck.js";
 import { CARDLIST } from "./card.js";
-import Enemy from "./enemy.js";
 
-test("adding a stage works as expected", () => {
-  const run = new Run("basic", "basic", 2);
-  card_deck = new CardDeck("basic");
-  logic_deck = new SimpleDeck("basic");
-  player = new Player(100, 5, card_deck, logic_deck);
-  enemy1 = new Enemy(100, [{ damage: 20 }, { damage: 30 }], "Dummy", "./assets/missing.jpg", {},);
-  enemies = [enemy1];
-  stage_1 = new Stage(player, enemies, []);
-  run.setNextStage(stage_1);
-  expect(run.stages.length).toBe(1);
+test("creating a stage works as expected", () => {
+  const run = new Run("basic");
+  run.createNextStage();
+  expect(run.stages).toHaveLength(1);
 });
 
 test("stage one rewards include every playable card", () => {
@@ -33,7 +22,7 @@ test("stage one rewards include every playable card", () => {
 });
 
 test("stage stats are recorded once in the run totals", () => {
-  const run = new Run("basic", "basic", 2);
+  const run = new Run("basic");
   const stage = { turnCount: 3, stats: {
     damageDone: 10,
     damageTaken: 4,
@@ -54,10 +43,8 @@ test("stage stats are recorded once in the run totals", () => {
 });
 
 test("reward sets have no duplicates within a set but allow replacement", () => {
-  const run = new Run("basic", "basic", 2);
-  const rewards = ["A", "B", "C", "D"].map((name) => ({
-    card: { name },
-  }));
+  const run = new Run("basic");
+  const rewards = ["A", "B", "C", "D"].map((name) => ({ card: { name } }));
   const sets = run.getRewardSets(rewards, 2, 3);
 
   expect(sets).toHaveLength(2);
@@ -67,7 +54,7 @@ test("reward sets have no duplicates within a set but allow replacement", () => 
 });
 
 test("stage two offers the three legendary card-item bundles", () => {
-  const run = new Run("basic", "basic", 2);
+  const run = new Run("basic");
   run.createNextStage();
   const stageTwo = run.createNextStage();
 
@@ -82,25 +69,30 @@ test("stage two offers the three legendary card-item bundles", () => {
 });
 
 test("creating the next stage adds a new stage to the run", () => {
-  const run = new Run("basic", "basic", 2);
-  card_deck = new CardDeck("basic");
-  logic_deck = new SimpleDeck("basic");
-  player = new Player(100, 5, card_deck, logic_deck);
-  enemy1 = new Enemy(100, [{ damage: 20 }, { damage: 30 }], "Dummy", "./assets/missing.jpg", {},);
-  enemies = [enemy1];
-  stage_1 = new Stage(player, enemies, []);
-  run.setNextStage(stage_1);
-  const initial_ct = run.stages.length;
-  expect(initial_ct).toBe(1);
+  const run = new Run("basic");
+  run.createNextStage();
+  const initialCount = run.stages.length;
 
   run.createNextStage();
 
-  expect(run.stages.length).toBe(initial_ct + 1);
-})
+  expect(run.stages.length).toBe(initialCount + 1);
+});
 
 test("updating stats works", () => {
-  const run = new Run("basic", "basic", 2);
-  run.updateStats({turnsSurvived: 1, damageDone: 100, damageTaken: 10, cardsPlayed: 3,hpHealed: 100})
-  expect(run.stats).toEqual({ turnsSurvived: 1, damageDone: 100, damageTaken: 10, cardsPlayed: 3, hpHealed: 100})
+  const run = new Run("basic");
+  run.updateStats({
+    turnsSurvived: 1,
+    damageDone: 100,
+    damageTaken: 10,
+    cardsPlayed: 3,
+    hpHealed: 100,
+  });
 
-})
+  expect(run.stats).toEqual({
+    turnsSurvived: 1,
+    damageDone: 100,
+    damageTaken: 10,
+    cardsPlayed: 3,
+    hpHealed: 100,
+  });
+});
