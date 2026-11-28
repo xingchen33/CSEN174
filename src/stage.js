@@ -264,6 +264,7 @@ export default class Stage {
     this.enemies = this.enemies.filter((enemy) => !enemy.isDead());
 
     if (this.enemies.length === 0) {
+      this.turn == "player";
       return "win";
     }
     

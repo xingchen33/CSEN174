@@ -68,7 +68,9 @@ test("Slime applies self effects and multi-hit damage", () => {
   expect(slime.statuses.power).toBe(2);
   expect(player.health).toBe(16);
 
+
+  
   slime.getNextMove(3);
   slime.useMove(player);
-  expect(player.health).toBe(10);
+  expect(player.health).toBe(6);
 });

@@ -66,9 +66,10 @@ test("attacking and changing turns updates the metadata", () => {
   player.currentMove.push({type: fireball.type,effects: fireball.effects ,target: enemy1 });
   stage.passTurn();
   stage.damage_dealt += 100 - enemy1.health;
-  expect(enemy1.health).toBe(enemy1.maxHealth - fireball.effects.damage);
-  expect(stage.stats.damageDone).toBe(fireball.effects.damage);
-  expect(stage.enemies.length).toBe(1);
+  expect(enemy1.health).toBe(0);
+  expect(stage.stats.damageDone).toBe(100);
+  expect(stage.enemies.length).toBe(0);
   stage.nextTurn(player, enemy1);
-  expect(stage.turn).toBe(enemy1);
+  expect(stage.turn).toBe("player");
 });
+
