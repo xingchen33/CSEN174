@@ -6,10 +6,9 @@ Anything with a OPT comment should be considered for optimization/refactoring
 
 # Overarching TODOs
 ## Get a playable final project
-- Replay function
-    - Attack history
-- Condition card bugs? I swear sometimes it attacks and we don't react
 - Tutorial / writeup of sorts
+- Add Item icons
+- Add Attribute icons
 ## UI fixes
 - Much of the UI is in absolute right now; I'm sorry. If we could fix that it might be ideal for us.
 - Images for If / While / Pointer are placeholders, do we want to finalize them?

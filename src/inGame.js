@@ -394,14 +394,35 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
   healthBar.appendChild(healthLabel);
   characterBase.appendChild(healthBar);
 
+  const attributeIcon = document.createElement("img");
+  attributeIcon.classList.add("entity-attribute-icon");
+  attributeIcon.setAttribute("aria-hidden", "true");
+  characterBase.appendChild(attributeIcon);
+
   characterBase.healthBar = { fill: healthFill, label: healthLabel };
   characterBase.statusDisplay = statuses;
   characterBase.eventLog = eventLog;
   characterBase.attributeDisplay = attribute;
+  characterBase.attributeIcon = attributeIcon;
 
   if (baseClass === "player-base") {
     document.getElementById("player-energy")?.remove();
+    document.getElementById("player-item")?.remove();
     let playScreen = document.getElementById("play-screen");
+
+    const item = document.createElement("div");
+    item.id = "player-item";
+    item.tabIndex = 0;
+
+    const itemIcon = document.createElement("img");
+    itemIcon.id = "player-item-icon";
+    item.appendChild(itemIcon);
+
+    const itemTooltip = document.createElement("div");
+    itemTooltip.id = "player-item-tooltip";
+    item.appendChild(itemTooltip);
+    playScreen.appendChild(item);
+
     const energy = document.createElement("div");
     energy.id = "player-energy";
     const energyLabel = document.createElement("p");
@@ -414,6 +435,37 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
 
   container.appendChild(characterBase);
   return characterBase;
+}
+
+function updatePlayerItem(player) {
+  const itemDisplay = document.getElementById("player-item");
+  const itemIcon = document.getElementById("player-item-icon");
+  const itemTooltip = document.getElementById("player-item-tooltip");
+  if (!itemDisplay || !itemIcon || !itemTooltip) {
+    return;
+  }
+
+  const item = Object.values(player.items ?? {})[0];
+  const itemName = item?.name ?? "No item";
+
+  itemIcon.classList.toggle("no-item", !item);
+  if (item) {
+    itemIcon.src = `./assets/${getItemAsset(itemName)}`;
+  } else {
+    itemIcon.removeAttribute("src");
+  }
+  itemIcon.alt = itemName;
+  itemTooltip.textContent = item
+    ? `${itemName}: ${item.effect ?? "No description available."}`
+    : "No item: The player has no item.";
+}
+
+function getItemAsset(itemName) {
+  return {
+    "Leaf Bookmark": "leafbookmark.png",
+    "Sacred Mark": "sacredmark.png",
+    "Centipede Sacrifice": "centipedesacrifice.png",
+  }[itemName] ?? "icon.png";
 }
 
 function updateHealthBar(character, characterBase) {
@@ -432,9 +484,20 @@ function updateHealthBar(character, characterBase) {
   characterBase.healthBar.fill.style.width = `${percentage}%`;
   characterBase.healthBar.label.textContent = `${character.health} / ${character.maxHealth}`;
   if (characterBase.attributeDisplay) {
-    characterBase.attributeDisplay.textContent = character.attribute
-      ? character.attribute.charAt(0).toUpperCase() + character.attribute.slice(1)
+    const attributeName = character.attribute?.toLowerCase();
+    const hasIcon = ["dark", "light", "natural", "void"].includes(attributeName);
+    characterBase.attributeDisplay.textContent = hasIcon
+      ? attributeName.charAt(0).toUpperCase() + attributeName.slice(1)
       : "Unknown attribute";
+    if (characterBase.attributeIcon) {
+      characterBase.attributeIcon.hidden = !hasIcon;
+      if (hasIcon) {
+        characterBase.attributeIcon.src = `./assets/${attributeName}.png`;
+        characterBase.attributeIcon.alt = `${
+          attributeName.charAt(0).toUpperCase() + attributeName.slice(1)
+        } attribute`;
+      }
+    }
   }
   updateStatusDisplay(character, characterBase);
 
@@ -442,6 +505,7 @@ function updateHealthBar(character, characterBase) {
 
   if (character instanceof Player) {
     active_energy.textContent = `${character.energy} / ${character.maxEnergy}`;
+    updatePlayerItem(character);
   }
 }
 
@@ -857,10 +921,27 @@ function showRewards() {
         option.appendChild(cardElement);
       }
       if (reward.item) {
+        const itemDetails = document.createElement("div");
+        itemDetails.classList.add("reward-item");
+
+        const itemIcon = document.createElement("img");
+        itemIcon.classList.add("reward-item-icon");
+        itemIcon.src = `./assets/${getItemAsset(reward.item.name)}`;
+        itemIcon.alt = reward.item.name;
+        itemDetails.appendChild(itemIcon);
+
+        const itemText = document.createElement("div");
         const itemName = document.createElement("span");
         itemName.classList.add("reward-item-name");
-        itemName.textContent = rewardLabel(reward);
-        option.appendChild(itemName);
+        itemName.textContent = reward.item.name;
+        itemText.appendChild(itemName);
+
+        const itemDescription = document.createElement("p");
+        itemDescription.classList.add("reward-item-description");
+        itemDescription.textContent = reward.item.effect ?? "No description available.";
+        itemText.appendChild(itemDescription);
+        itemDetails.appendChild(itemText);
+        option.appendChild(itemDetails);
       }
 
       option.addEventListener("click", () => selectReward(reward, option));
