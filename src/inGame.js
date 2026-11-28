@@ -678,12 +678,14 @@ function showDefeatScreen() {
     return;
   }
 
+  run.recordStageStats(stage);
+
   const stats = {
-    "Turns survived": stage.turnCount,
-    "Damage dealt": stage.stats.damageDone,
-    "Damage taken": stage.stats.damageTaken,
-    "HP healed": stage.stats.hpHealed,
-    "Cards played": stage.stats.cardsPlayed,
+    "Turns survived": run.stats.turnsSurvived,
+    "Damage dealt": run.stats.damageDone,
+    "Damage taken": run.stats.damageTaken,
+    "HP healed": run.stats.hpHealed,
+    "Cards played": run.stats.cardsPlayed,
   };
 
   runStatsList.replaceChildren();
@@ -716,7 +718,8 @@ function rewardLabel(reward) {
 }
 
 function selectReward(reward, option) {
-  if (stage.selectedReward) {
+  const set = option.closest(".reward-set");
+  if (option.classList.contains("selected") || set?.dataset.selected === "true") {
     return;
   }
 
@@ -726,19 +729,27 @@ function selectReward(reward, option) {
     stage.player.items[reward.item.name] = reward.item;
   }
 
-  stage.selectedReward = reward;
+  stage.selectedRewards ??= [];
+  stage.selectedRewards.push(reward);
   option.classList.add("selected");
-  rewardStatus.textContent = `Selected: ${rewardLabel(reward)}`;
-  [...rewardOptions.children].forEach((child) => {
-    child.style.pointerEvents = "none";
-  });
-  startNextStage();
+  if (set) {
+    set.dataset.selected = "true";
+    [...set.querySelectorAll(".reward-option")].forEach((child) => {
+      child.style.pointerEvents = "none";
+    });
+  }
+  rewardStatus.textContent = `Selected ${stage.selectedRewards.length} of ${stage.rewardSets.length}: ${rewardLabel(reward)}`;
+  if (stage.selectedRewards.length >= stage.rewardSets.length) {
+    startNextStage();
+  }
 }
 
 function startNextStage() {
   // A won stage has not called Player.passTurn(), so clear its active hand
   // before reusing the run's decks for the next stage.
   stage.player.cardDeck.discardHand();
+  stage.player.cardDeck.refill();
+  stage.player.cardDeck.shuffleDeck();
   stage.player.logicDeck.reshuffleAll();
   clearTargetSelection();
   stage = run.createNextStage();
@@ -755,9 +766,7 @@ function startNextStage() {
 }
 
 function skipRewards() {
-  if (!stage.selectedReward) {
-    startNextStage();
-  }
+  startNextStage();
 }
 
 if (skipRewardsButton) {
@@ -771,31 +780,42 @@ function showRewards() {
 
   rewardOptions.replaceChildren();
   rewardStatus.textContent = "";
-  stage.rewards.forEach((reward) => {
-    const option = document.createElement("div");
-    option.classList.add("reward-option");
-    option.tabIndex = 0;
-    option.setAttribute("role", "button");
+  stage.selectedRewards = [];
+  stage.rewardSets = run.getRewardSets(stage.rewards);
+  stage.rewardSets.forEach((rewards, setIndex) => {
+    const rewardSet = document.createElement("section");
+    rewardSet.classList.add("reward-set");
+    const heading = document.createElement("h2");
+    heading.textContent = `Reward set ${setIndex + 1}`;
+    rewardSet.appendChild(heading);
 
-    if (reward.card) {
-      const cardElement = generateVisualCard(reward.card);
-      playCardVisual(cardElement);
-      option.appendChild(cardElement);
-    } else {
-      const itemName = document.createElement("span");
-      itemName.classList.add("reward-item-name");
-      itemName.textContent = rewardLabel(reward);
-      option.appendChild(itemName);
-    }
+    rewards.forEach((reward) => {
+      const option = document.createElement("div");
+      option.classList.add("reward-option");
+      option.tabIndex = 0;
+      option.setAttribute("role", "button");
 
-    option.addEventListener("click", () => selectReward(reward, option));
-    option.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        selectReward(reward, option);
+      if (reward.card) {
+        const cardElement = generateVisualCard(reward.card);
+        playCardVisual(cardElement);
+        option.appendChild(cardElement);
+      } else {
+        const itemName = document.createElement("span");
+        itemName.classList.add("reward-item-name");
+        itemName.textContent = rewardLabel(reward);
+        option.appendChild(itemName);
       }
+
+      option.addEventListener("click", () => selectReward(reward, option));
+      option.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectReward(reward, option);
+        }
+      });
+      rewardSet.appendChild(option);
     });
-    rewardOptions.appendChild(option);
+    rewardOptions.appendChild(rewardSet);
   });
 
   rewardScreen.hidden = false;
@@ -819,6 +839,7 @@ if (endTurnButton) {
     });
 
     if (result === "win") {
+      run.recordStageStats(stage);
       turnIndicator.textContent = "Victory";
       endTurnButton.disabled = true;
       showRewards();

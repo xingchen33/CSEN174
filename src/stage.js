@@ -46,7 +46,7 @@ export default class Stage {
   }
 
   // TODO why does this exist; is this not handled elsewhere? 
-  dealDamage(target, amount, hits = 1, actionType = "s") {
+  dealDamage(target, amount, hits = 1, actionType = "s", attacker = this.player) {
     if (!target || typeof target.damage !== "function") {
       return;
     }
@@ -67,7 +67,7 @@ export default class Stage {
       }
       damage = Math.max(0, damage);
 
-      const dealt = target.damage(damage) ?? 0;
+      const dealt = target.damage(damage, attacker?.attribute) ?? 0;
       totalDamage += dealt;
       this.stats.damageDone += target === this.player ? 0 : dealt;
       this.stats.damageTaken += target === this.player ? dealt : 0;

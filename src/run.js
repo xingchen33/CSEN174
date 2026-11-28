@@ -33,6 +33,7 @@ export default class Run {
 
     // TODO fill out this with any stats you'd like
     this.stats = {
+      turnsSurvived: 0,
       damageDone: 0,
       damageTaken: 0,
       cardsPlayed: 0,
@@ -40,6 +41,18 @@ export default class Run {
     };
 
     this.stages = [];
+  }
+
+  recordStageStats(stage) {
+    if (!stage || stage.statsRecorded) {
+      return;
+    }
+
+    this.updateStats({
+      turnsSurvived: stage.turnCount,
+      ...stage.stats,
+    });
+    stage.statsRecorded = true;
   }
 
   generateRandomRewards(enemies) {
@@ -58,6 +71,19 @@ export default class Run {
     }
 
     return rewards;
+  }
+
+  getRewardSets(rewards, setCount = 2, setSize = 3) {
+    return Array.from({ length: setCount }, () => {
+      const shuffled = [...rewards];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      // A new shuffled copy is made for every set, so replacement is allowed
+      // between sets but not within one set.
+      return shuffled.slice(0, setSize);
+    });
   }
 
   // TEST
@@ -120,8 +146,17 @@ export default class Run {
   }
 }
 
+export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)
+  // Logic cards belong in the logic deck, so only playable cards are offered
+  // through the normal card reward screen.
+  .filter((card) => card.type === "s" || card.type === "r")
+  .map((card) => ({
+    card: CARDLIST.pick(card.name),
+    stage: 1,
+  }));
+
 const REWARDS = [
-  [],
+  STAGE_ONE_REWARDS,
   [],
   [],
 ];

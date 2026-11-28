@@ -26,16 +26,48 @@ export default class Entity {
     return this.health - old;
   }
 
+  getAttributeMultiplier(attackerAttribute) {
+    const attacker = attackerAttribute?.toLowerCase?.();
+    const defender = this.attribute?.toLowerCase?.();
+    if (!attacker || !defender || attacker === "void" || defender === "void") {
+      return 1;
+    }
+
+    const advantage = {
+      dark: "natural",
+      natural: "light",
+      light: "dark",
+    };
+    if (advantage[attacker] === defender) {
+      return 2;
+    }
+    if (advantage[defender] === attacker) {
+      return 0.5;
+    }
+    return 1;
+  }
+
+  getAttributeAdjustedDamage(damage, attackerAttribute) {
+    const multiplier = this.getAttributeMultiplier(attackerAttribute);
+    if (multiplier === 0.5) {
+      return Math.ceil(damage / 2);
+    }
+    return damage * multiplier;
+  }
+
   damage(n, attr = "void") {
     if (this.isDead()) {
       return;
     }
 
+    n = Math.max(0, n - (this.statuses["defense"] ?? 0));
+    n = this.getAttributeAdjustedDamage(n, attr);
+
+    // Block is temporary HP. It absorbs the final damage, but does not alter
+    // the damage value before defense or attribute modifiers are applied.
     const blocked = Math.min(this.block, n);
     this.block -= blocked;
     n -= blocked;
-
-    n = Math.max(0, n - (this.statuses["defense"] ?? 0));
 
     let old = this.health;
     this.health = Math.max(0, this.health - n);

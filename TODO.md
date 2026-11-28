@@ -6,13 +6,12 @@ Anything with a OPT comment should be considered for optimization/refactoring
 
 # Overarching TODOs
 ## Get a playable final project
-- Condition card bugs? I swear sometimes it attacks and we don't react
-- Some kind of animation or summary of what happened each turn
 - Stage rewards
-- Add ALL cards / effects / enemies from the sheet
-- Attribute strengths / weaknesses
 - Replay function
     - Attack history
+- Condition card bugs? I swear sometimes it attacks and we don't react
+- Add ALL cards / effects / enemies from the sheet
+- Attribute strengths / weaknesses
 - Simple main menu
 - Items
 - Tutorial / writeup of sorts

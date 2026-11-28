@@ -68,9 +68,13 @@ export default class Enemy extends Entity {
 
     for (let i = 0; i < hits; i++) {
       const damage = this.getAttackDamage();
-      const blocked = Math.min(remainingBlock, damage);
+      const postDefenseDamage = Math.max(0, damage - defense);
+      const postAttributeDamage = target.getAttributeAdjustedDamage
+        ? target.getAttributeAdjustedDamage(postDefenseDamage, this.attribute)
+        : postDefenseDamage;
+      const blocked = Math.min(remainingBlock, postAttributeDamage);
       remainingBlock -= blocked;
-      damageByHit.push(Math.max(0, damage - blocked - defense));
+      damageByHit.push(postAttributeDamage - blocked);
     }
 
     return damageByHit;
@@ -99,7 +103,7 @@ export default class Enemy extends Entity {
     const hits = move.hits ?? 1;
     for (let i = 0; i < hits; i++) {
       let hitDamage = this.getAttackDamage();
-      player.damage(hitDamage);
+      player.damage(hitDamage, this.attribute);
     }
 
     if (move.heal) {

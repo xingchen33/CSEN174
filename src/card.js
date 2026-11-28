@@ -144,8 +144,8 @@ export const CARDLIST = {
     Fireball: new Card(
       "s",
       "Fireball",
-      "Deal 5 damage.",
-      { burn: true, damage: 5 },
+      "Deal 500 damage FOR DEBUG PURPOSES.",
+      { burn: true, damage: 500 },
       1,
       "enemy",
       null,

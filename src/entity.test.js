@@ -37,3 +37,39 @@ test("entities with no health are dead", () => {
 
   expect(defaultEnt.isDead()).toBe(true);
 });
+
+test("attribute advantage doubles post-defense damage", () => {
+  const natural = new Entity(100, "", {}, "natural");
+  natural.statuses.defense = 2;
+
+  natural.damage(5, "dark");
+
+  expect(natural.health).toBe(94);
+});
+
+test("attribute disadvantage halves post-defense damage and rounds up", () => {
+  const dark = new Entity(100, "", {}, "dark");
+  dark.statuses.defense = 2;
+
+  dark.damage(5, "natural");
+
+  expect(dark.health).toBe(98);
+});
+
+test("void has no attribute advantage", () => {
+  const light = new Entity(100, "", {}, "light");
+
+  light.damage(5, "void");
+
+  expect(light.health).toBe(95);
+});
+
+test("block absorbs attribute-adjusted damage without changing its value", () => {
+  const natural = new Entity(100, "", {}, "natural");
+  natural.block = 5;
+
+  natural.damage(5, "dark");
+
+  expect(natural.block).toBe(0);
+  expect(natural.health).toBe(95);
+});

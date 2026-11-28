@@ -136,6 +136,23 @@
     margin: 1.5rem 0;
 }
 
+.reward-set {
+    display: flex;
+    flex: 1 1 22rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 0.1rem solid #493f75;
+    border-radius: 0.5rem;
+}
+
+.reward-set h2 {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
 .reward-option {
     display: flex;
     min-width: 9rem;
@@ -158,6 +175,11 @@
 
 .reward-option .card-base {
     cursor: pointer;
+    margin-left: auto;
+}
+
+.reward-option .card-base:hover {
+  transform: none;
 }
 
 .reward-item-name {

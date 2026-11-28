@@ -1,0 +1,571 @@
+@import "card.css";
+
+:root {
+    --cardPileMaxHeight: calc(var(--defaultCardMaxHeight));
+    --cardPileHeight: calc(var(--defaultCardHeight));
+}
+
+#play-screen {
+    width: 100%;
+    height: 100%;
+    top: 0%;
+    left: 0%;
+    position: absolute;
+    z-index: 0;
+    display: flex;
+    justify-content: center;
+}
+
+#play-background {
+    width: 100%;
+    height: 100%;
+    top: 0%;
+    left: 0%;
+    position: absolute;
+    z-index: 0;
+}
+
+#turn-indicator{
+    z-index: 1;
+    font-family: "Apple Chancery", cursive;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    width: fit-content;
+    height: fit-content;
+    margin: 1rem;
+    text-align: center;
+    padding: 0.5rem 1rem;
+    border: 0.15rem solid #171717;
+    border-radius: 0.5rem;
+    background: rgba(245, 221, 154, 0.9);
+    color: #171717;
+    box-sizing: border-box;
+}
+
+#game-over-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 8, 24, 0.72);
+}
+
+#game-over-screen[hidden] {
+    display: none;
+}
+
+#game-over-panel {
+    min-width: min(24rem, 80vw);
+    padding: 2rem;
+    border: 0.2rem solid #171717;
+    border-radius: 0.7rem;
+    background: rgba(255, 248, 221, 0.98);
+    color: #171717;
+    text-align: center;
+    box-shadow: 0 0.5rem 1rem #000a;
+}
+
+#game-over-panel h1,
+#game-over-panel p {
+    margin: 0.35rem 0;
+}
+
+#run-stats-list {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1.5rem;
+    margin: 1.5rem auto;
+    text-align: left;
+}
+
+#run-stats-list dd {
+    margin: 0;
+    font-weight: bold;
+    text-align: right;
+}
+
+#play-again-button {
+    padding: 0.65rem 1.2rem;
+    border: 0.15rem solid #171717;
+    border-radius: 0.4rem;
+    background: #493f75;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#reward-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 8, 24, 0.72);
+}
+
+#reward-screen[hidden] {
+    display: none;
+}
+
+#reward-panel {
+    width: min(54rem, 90vw);
+    max-height: 85vh;
+    overflow: auto;
+    padding: 2rem;
+    border: 0.2rem solid #171717;
+    border-radius: 0.7rem;
+    background: rgba(255, 248, 221, 0.98);
+    color: #171717;
+    text-align: center;
+    box-shadow: 0 0.5rem 1rem #000a;
+}
+
+#reward-panel h1,
+#reward-panel p {
+    margin: 0.35rem 0;
+}
+
+#reward-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.reward-set {
+    display: flex;
+    flex: 1 1 22rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 0.1rem solid #493f75;
+    border-radius: 0.5rem;
+}
+
+.reward-set h2 {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.reward-option {
+    display: flex;
+    min-width: 9rem;
+    min-height: 5rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border: 0.15rem solid #493f75;
+    border-radius: 0.5rem;
+    background: rgba(255, 255, 255, 0.7);
+    color: #171717;
+    cursor: pointer;
+}
+
+.reward-option:hover,
+.reward-option.selected {
+    background: #e5d9f0;
+    box-shadow: 0 0 0.5rem #493f75;
+}
+
+.reward-option .card-base {
+    cursor: pointer;
+    margin-left: auto;
+}
+
+/* Reward cards keep the same size and position when hovered. The normal
+   hand-card hover effect should not make a reward card rise out of its set. */
+.reward-option .card-selectable:hover {
+    max-height: var(--defaultCardMaxHeight) !important;
+    height: var(--defaultCardHeight) !important;
+    transform: none !important;
+    z-index: auto !important;
+}
+
+.reward-item-name {
+    font-weight: bold;
+}
+
+#reward-status {
+    min-height: 1.3rem;
+    color: #493f75;
+    font-weight: bold;
+}
+
+#skip-rewards-button {
+    padding: 0.55rem 1rem;
+    border: 0.1rem solid #493f75;
+    border-radius: 0.35rem;
+    background: transparent;
+    color: #493f75;
+    cursor: pointer;
+}
+
+#player-container, #enemies-container {
+    height: 75%;
+    position: absolute;
+}
+
+.entity-event-log {
+    position: absolute;
+    top: -30%;
+    left: -50%;
+    z-index: 8;
+    display: flex;
+    width: 200%;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    color: white;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 0 0.1rem 0.2rem black;
+}
+
+.entity-event-log-fade {
+    animation: entity-event-fade 2.5s ease-out forwards;
+}
+
+@keyframes entity-event-fade {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-1.5rem);
+    }
+}
+
+#player-container {
+    width: 30%;
+    left: 0%
+}
+
+#enemies-container {
+    inset: 0;
+    width: 50%;
+    left: 50%;
+}
+
+#player-energy {
+    position: absolute;
+    bottom: 3%;
+    left: 8%;
+    width: 5%;
+    aspect-ratio: 1/1;
+    border-radius: 50%;
+    margin: 0;
+    color: white;
+    background: linear-gradient(.25turn, #af1a8a, #fc036f);
+    text-shadow: 0 0.1rem 0.2rem black;
+    font-size: 1rem;
+    font-weight: bold;
+    display: flex; 
+    align-items: center;
+    justify-content: center;
+}
+
+#end-turn-button {
+    z-index: 1;
+    width: 10%;
+    aspect-ratio: 5/2;
+    position: absolute;
+    right: 5%;
+    bottom: 15%;
+    padding: 0.6rem 1rem;
+    border: 0.15rem solid #171717;
+    border-radius: 0.4rem;
+    background: #493f75;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition-duration: 100ms;
+}
+
+#end-turn-button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+#end-turn-button:not(:disabled):hover {
+    transform: scale(1.05);
+    color: var(--defaultHoverColor);
+}
+
+#items-container {
+    z-index: 1;
+    width: 15%;
+    aspect-ratio: 5/1;
+    position: absolute;
+    top: 10%;
+    left: 2%
+    
+}
+
+#code-zone {
+    position: absolute;
+    top: 28%;
+    left: 25%;
+    width: 30%;
+    height: 30%;
+    z-index: 1;
+    padding: 1rem;
+    overflow: auto;
+    border: 0.2rem solid #171717;
+    border-radius: 0.6rem;
+    background: rgba(255, 248, 221, 0.9);
+    color: #171717;
+    box-shadow: 0 0.25rem 0.5rem #0008;
+    box-sizing: border-box;
+}
+
+#code-zone h2,
+#code-zone p {
+    margin: 0.25rem;
+    text-align: center;
+}
+
+#code-zone h2 {
+    font-size: 1.3rem;
+}
+
+#code-zone p {
+    color: #555;
+    font-style: italic;
+}
+
+.code-entry {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    margin: 0.5rem 0;
+    padding: 0.5rem;
+    border-left: 0.3rem solid #493f75;
+    border-radius: 0.25rem;
+    background: rgba(255, 255, 255, 0.65);
+}
+
+.code-entry-number {
+    color: #493f75;
+    font-weight: bold;
+}
+
+.code-entry strong,
+.code-entry small {
+    display: block;
+}
+
+.code-entry small {
+    margin-top: 0.15rem;
+    color: #4d4d4d;
+}
+
+.code-entry-target {
+    font-style: italic;
+}
+
+.code-entry-condition {
+    color: #6b315e;
+    font-style: italic;
+}
+
+.code-entry-block {
+    margin: 0.15rem 0 0.35rem 1.5rem;
+    padding-left: 0.6rem;
+    border-left: 0.15rem solid #a88fbc;
+}
+
+.code-entry-empty-block {
+    display: block;
+    padding: 0.25rem 0;
+    color: #777;
+    font-style: italic;
+}
+
+.code-placement-options {
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+    border: 0.1rem dashed #493f75;
+    border-radius: 0.3rem;
+    text-align: center;
+}
+
+.code-placement-options p {
+    margin: 0 0 0.4rem;
+    font-weight: bold;
+}
+
+.code-placement-options button {
+    margin: 0.2rem;
+    padding: 0.3rem 0.5rem;
+    border: 0.1rem solid #493f75;
+    border-radius: 0.25rem;
+    background: #493f75;
+    color: white;
+    cursor: pointer;
+}
+
+.cancel-card-button {
+    display: block;
+    margin: 0.6rem auto 0;
+    padding: 0.3rem 0.6rem;
+    border: 0.1rem solid #7a2730;
+    border-radius: 0.25rem;
+    background: #7a2730;
+    color: white;
+    cursor: pointer;
+}
+
+#logic-card-draw-pile {
+    left: 5%;
+}
+
+#logic-card-play-hand {
+    left: 14%;
+}
+
+#action-card-draw-pile {
+    left: 85%;
+}
+
+#action-card-play-hand {
+    left: 50%;
+}
+
+.card-hand {
+    max-height: var(--cardPileMaxHeight);
+    height: var(--cardPileHeight);
+    bottom: 1%
+}
+
+.card-pile {
+    width: 5%;
+    aspect-ratio: 3/4;
+    bottom: 2%;
+    z-index: 11;
+}
+
+#discard-pile {
+    left: 91%;
+}
+
+.card-holder {
+    z-index: 10;
+    position: absolute;
+}
+
+#logic-card-play-hand,
+#action-card-play-hand {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+    height: 25%;
+    width: 35%;
+    bottom: 1%;
+}
+
+
+#action-card-play-hand {
+    left: 50%;
+}
+
+#logic-card-draw-pile,
+#action-card-draw-pile {
+    bottom: 2%;
+}
+
+#logic-card-draw-pile {
+    left: 2%;
+}
+
+.hand-title {
+    position: absolute;
+    top: -1.2rem;
+    left: 0;
+    margin: 0;
+    color: white;
+    font-size: 1rem;
+    text-shadow: 0 0.1rem 0.2rem black;
+}
+
+.card-base {
+    position: relative;
+    flex: 0 0 clamp(100px, 10vw, 150px);
+    width: clamp(100px, 10vw, 150px);
+    height: var(--defaultCardHeight);
+    margin-left: clamp(-5rem, -4vw, -2rem);
+}
+
+.hand-title + .card-base {
+    margin-left: 0;
+}
+
+.card-base.can-play {
+    cursor: pointer;
+}
+
+.draw-deck {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 0.2rem solid #171717;
+    border-radius: 0.5rem;
+    background-color: #493f75;
+    background-position: center;
+    background-size: cover;
+    color: white;
+    text-align: center;
+    cursor: help;
+    box-shadow: 0 0.2rem 0.4rem #0008;
+}
+
+.draw-deck > strong,
+.draw-deck > span {
+    position: relative;
+    z-index: 20;
+}
+
+.draw-deck > strong,
+.draw-deck > span {
+    padding: 0.1rem 0.25rem;
+    border-radius: 0.2rem;
+    background: rgba(20, 12, 42, 0.8);
+}
+
+.draw-deck > span {
+    font-size: 0.75rem;
+}
+
+.deck-tooltip {
+    position: absolute;
+    bottom: 105%;
+    left: 0;
+    z-index: 20;
+    display: none;
+    min-width: 6rem;
+    padding: 0.5rem;
+    white-space: pre-line;
+    border: 0.1rem solid #171717;
+    border-radius: 0.3rem;
+    background: #fff8dd;
+    color: #171717;
+    text-align: left;
+    box-shadow: 0 0.2rem 0.4rem #0008;
+}
+
+.draw-deck:hover .deck-tooltip,
+.draw-deck:focus .deck-tooltip {
+    display: block;
+}
