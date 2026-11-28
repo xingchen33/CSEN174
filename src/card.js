@@ -213,6 +213,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/etherpupil.png",
         name: {
           "bg-color": "linear-gradient(.90turn, #a935de, #35de6d)",
           "text-color": "#000000",
@@ -619,7 +620,9 @@ export const CARDLIST = {
       "allEnemies",
       null,
       null,
-      {},
+      {
+        front_img: "./assets/lightrain.png",
+      },
       { attribute: "light" },
     ),
     Palms: new Card(
@@ -632,6 +635,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/palms.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
@@ -648,7 +652,9 @@ export const CARDLIST = {
       "enemy",
       null,
       null,
-      {},
+      {
+        front_img: "./assets/holyarrow.png",
+      },
       { attribute: "light" },
     ),
     "Holy Water": new Card(
@@ -665,6 +671,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/holywater.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
@@ -681,7 +688,9 @@ export const CARDLIST = {
       "enemy",
       null,
       null,
-      {},
+      {
+        front_img: "./assets/loveandrage.png",
+      },
       { attribute: "light" },
     ),
 
@@ -696,6 +705,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/breathexchange.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
@@ -713,6 +723,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/rockarmor.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
@@ -729,7 +740,9 @@ export const CARDLIST = {
       "enemy",
       null,
       null,
-      {},
+      {
+        front_img: "./assets/golemstrike.png",
+      },
       { attribute: "natural" },
     ),
     "Explosive Parts": new Card(
@@ -741,7 +754,9 @@ export const CARDLIST = {
       "allEnemies",
       null,
       null,
-      {},
+      {
+        front_img: "./assets/explosiveparts.png",
+      },
       { attribute: "natural" },
     ),
     Vaporization: new Card(
@@ -753,7 +768,9 @@ export const CARDLIST = {
       "enemy",
       null,
       null,
-      {},
+      {
+        front_img: "./assets/vaporization.png",
+      },
       { attribute: "natural" },
     ),
     Synchronization: new Card(
@@ -766,6 +783,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/synchronization.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
@@ -785,6 +803,7 @@ export const CARDLIST = {
       null,
       null,
       {
+        front_img: "./assets/selfcollapse.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",

@@ -1,6 +1,7 @@
 # How to launch
-Open index.html, which is the main menu.
-If you need to look at the card renders for debug purposes, open cardRenders.html instead.
+Run `npm run dev`
+Navigate to the page that is listed there (should be something like `http://localhost:5173`)
+If you need to look at the card renders for debug purposes, open `<URL>/cardRenders.html` instead.
 
 # Mechanics explanation
 This game functions similarly to "Slay The Spire"
