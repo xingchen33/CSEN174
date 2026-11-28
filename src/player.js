@@ -7,7 +7,6 @@ export default class Player extends Entity {
    * @param {CardDeck} cardDeck - player's playable cards
    * @param {SimpleDeck} logicDeck - player's logic cards
    */
-  // ASK do players start at max health, or whatever health they ended last stage with?
   constructor(
     maxHealth = 50,
     maxEnergy = 3,

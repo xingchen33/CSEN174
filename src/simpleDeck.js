@@ -52,7 +52,6 @@ export default class SimpleDeck {
     return [...cards].sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  // ASK about hand limit mechanics
   draw(n) {
     // Normal behavior
     if (n <= this.drawPile.length) {

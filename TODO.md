@@ -1,13 +1,4 @@
-# How I keep track of things
-Anything with a TODO comment should be done at some point
-Anything with a ASK commment should have questions about it asked to Yue
-Anything with a TEST comment should have tests written
-Anything with a OPT comment should be considered for optimization/refactoring
-
-# Overarching TODOs
-## Get a playable final project
-- Make images for While/Pointer cards
-- Tutorial / writeup of sorts
+# TODOs
 ## UI fixes
 - Much of the UI is in absolute right now; I'm sorry. If we could fix that it might be ideal for us.
 - Images for If / While / Pointer are placeholders, do we want to finalize them?
@@ -15,7 +6,7 @@ Anything with a OPT comment should be considered for optimization/refactoring
 - While card
 - Pointer card
 ## Bugs
-- You left the debug fireball in
+- Debug fireball is still in the game
 - I think that attributes are not being taken into account with damage color?
 ## Things for a grade
 - Refactor

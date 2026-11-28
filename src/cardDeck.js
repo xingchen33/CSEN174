@@ -34,7 +34,6 @@ export default class CardDeck extends SimpleDeck {
     this.graveyard = [];
   }
 
-  // ASK about hand limit mechanics
   /**
    * @param {number} refill - Should the graveyard be shuffled back into the deck?
    */
