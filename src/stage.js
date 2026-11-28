@@ -4,6 +4,7 @@ export default class Stage {
     this.enemies = enemies;
     this.rewards = rewards;
     this.rewardSetCount = rewardSetCount;
+    this.rewardSelectionCount = 2;
 
     this.turnCount = 0;
     this.turn = "player";
@@ -15,6 +16,10 @@ export default class Stage {
       hpHealed: 0,
     };
     this.turnEvents = [];
+    this.itemTriggers = {
+      healedThisTurn: false,
+      damagedThisTurn: false,
+    };
   }
 
   // Mostly for debug purposes
@@ -72,6 +77,15 @@ export default class Stage {
       totalDamage += dealt;
       this.stats.damageDone += target === this.player ? 0 : dealt;
       this.stats.damageTaken += target === this.player ? dealt : 0;
+      if (
+        target === this.player &&
+        dealt > 0 &&
+        !this.itemTriggers.damagedThisTurn &&
+        this.player.items?.["Centipede Sacrifice"]
+      ) {
+        this.itemTriggers.damagedThisTurn = true;
+        this.changeStatus(this.player, "power", 2);
+      }
     }
     return totalDamage;
   }
@@ -84,6 +98,14 @@ export default class Stage {
     const healed = target.heal(amount) ?? 0;
     if (target === this.player) {
       this.stats.hpHealed += healed;
+      if (
+        healed > 0 &&
+        !this.itemTriggers.healedThisTurn &&
+        this.player.items?.["Sacred Mark"]
+      ) {
+        this.itemTriggers.healedThisTurn = true;
+        this.enemies.forEach((enemy) => this.changeStatus(enemy, "power", -2));
+      }
     }
   }
 
@@ -121,7 +143,7 @@ export default class Stage {
     } else if (key === "selfDamage") {
       this.dealDamage(this.player, value, 1, "r");
     } else if (key === "block") {
-      this.player.blockPts = (this.player.blockPts ?? 0) + value;
+      this.player.block += value;
     } else if (key === "enemyPower" || key === "power") {
       targets.forEach((entity) => this.changeStatus(entity, "power", value));
     } else if (key === "enemyDefense" || key === "defense") {
@@ -130,6 +152,8 @@ export default class Stage {
       targets.forEach((entity) => this.changeStatus(entity, "attack", value));
     } else if (key === "selfDefense") {
       this.changeStatus(this.player, "defense", value);
+    } else if (key === "selfPower") {
+      this.changeStatus(this.player, "power", value);
     } else if (key === "allEnemiesDefense") {
       this.enemies.forEach((enemy) => this.changeStatus(enemy, "defense", value));
     } else if (key === "changeAttribute") {
@@ -142,7 +166,7 @@ export default class Stage {
       const count = Math.min(value, this.player.cardDeck.hand.length);
       this.player.cardDeck.discard(count, Array.from({length: count}, (_, i) => i));
     } else if (key === "damagePerBlock") {
-      const damage = Math.floor((this.player.blockPts ?? 0) / value.every) * value.amount;
+      const damage = Math.floor((this.player.block ?? 0) / value.every) * value.amount;
       this.enemies.forEach((enemy) => this.dealDamage(enemy, damage, 1, action.type));
     } else if (key === "damagePerBattleHealing") {
       targets.forEach((entity) => this.dealDamage(entity, this.stats.hpHealed * value, 1, action.type));
@@ -161,7 +185,8 @@ export default class Stage {
         card.tags?.attribute === value.attribute && card.type === value.type,
       );
       if (index >= 0) {
-        this.player.cardDeck.hand.push(this.player.cardDeck.graveyard.splice(index, 1)[0]);
+        const card = this.player.cardDeck.graveyard.splice(index, 1)[0];
+        this.player.cardDeck.hand.push(card);
       }
     // TODO this probably isn't picking randomly
     } else if (key === "playNatural") {
@@ -171,6 +196,7 @@ export default class Stage {
       if (index >= 0) {
         const card = this.player.cardDeck.hand.splice(index, 1)[0];
         this.player.cardDeck.graveyard.push(card);
+        this.player.cardsPlayed += 1;
         const nestedActions = this.player.useMove([{
           type: card.type,
           effects: card.effects,
@@ -182,13 +208,9 @@ export default class Stage {
   }
 
   snapshotEntity(entity) {
-    const blockValues = [entity.block, entity.blockPts]
-      .filter((value) => typeof value === "number");
     return {
       health: entity.health,
-      // Player and enemy code currently use different names for temporary
-      // health. Track whichever value is active without double-counting them.
-      block: blockValues.length > 0 ? Math.max(...blockValues) : 0,
+      block: entity.block ?? 0,
       attribute: entity.attribute,
       statuses: structuredClone(entity.statuses ?? {}),
     };
@@ -257,9 +279,14 @@ export default class Stage {
 
   passTurn() {
     this.turnEvents = [];
+    this.itemTriggers.healedThisTurn = false;
+    this.itemTriggers.damagedThisTurn = false;
     const beforePlayerActions = this.snapshotEntities();
     const actions = this.player.useMove();
     actions.forEach((action) => this.resolveAction(action));
+    // Player.playCard increments this before End Turn is pressed, so copy the
+    // stage-local total instead of calculating a turn delta here.
+    this.stats.cardsPlayed = this.player.cardsPlayed;
     this.recordTurnChanges(beforePlayerActions);
 
     this.enemies = this.enemies.filter((enemy) => !enemy.isDead());
@@ -276,6 +303,14 @@ export default class Stage {
       const healthBeforeAttack = this.player.health;
       enemy.useMove(this.player, this.enemies);
       this.stats.damageTaken += Math.max(0, healthBeforeAttack - this.player.health);
+      if (
+        this.player.health < healthBeforeAttack &&
+        !this.itemTriggers.damagedThisTurn &&
+        this.player.items?.["Centipede Sacrifice"]
+      ) {
+        this.itemTriggers.damagedThisTurn = true;
+        this.changeStatus(this.player, "power", 2);
+      }
       if (this.player.onAttackedEffects) {
         for (const [effect, amount] of Object.entries(this.player.onAttackedEffects)) {
           if (effect === "enemyPower") {

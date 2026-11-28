@@ -12,7 +12,6 @@ export default class Enemy extends Entity {
 
     this.moves = moves;
     this.name = name;
-    this.blockPts = 0;
     this.nextMoveIndex = 0;
 
     this.getNextMove();
@@ -61,7 +60,7 @@ export default class Enemy extends Entity {
 
     const damageByHit = [];
     let remainingBlock = includeBlock
-      ? (target.block ?? target.blockPts ?? 0)
+      ? (target.block ?? 0)
       : 0;
     const defense = target.statuses?.defense ?? 0;
     const hits = this.nextMove.hits ?? 1;

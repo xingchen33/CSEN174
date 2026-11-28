@@ -1,7 +1,7 @@
 // Keeps track of all the stages and certain metadata(i.e. damage dealt across all stages)
 import Stage from "./stage.js";
 import Player, { ITEMLIST } from "./player.js";
-import { CARDLIST } from "./card.js";
+import { CARDLIST, LOGICLIST } from "./card.js";
 import SimpleDeck from "./simpleDeck.js";
 import CardDeck from "./cardDeck.js";
 import { ENEMYLIST } from "./enemy.js";
@@ -21,7 +21,7 @@ export default class Run {
     this.difficulty = difficulty;
 
     this.playerInfo = {
-      logicDeck: new SimpleDeck(logicPreset),
+      logicDeck: new SimpleDeck("empty"),
       cardDeck: new CardDeck(cardPreset),
       maxHealth: 50,
       maxEnergy: 3,
@@ -88,6 +88,21 @@ export default class Run {
 
   // TEST
   createNextStage() {
+    const stageIndex = this.stages.length;
+    const unlockedLogicNames = ["If", "While", "Pointer"].slice(
+      0,
+      stageIndex + 1,
+    );
+    const ownedLogicNames = new Set(
+      [...this.playerInfo.logicDeck.drawPile, ...this.playerInfo.logicDeck.hand]
+        .map((card) => card.name),
+    );
+    unlockedLogicNames.forEach((name) => {
+      if (!ownedLogicNames.has(name)) {
+        this.playerInfo.logicDeck.drawPile.push(LOGICLIST.pick(name));
+      }
+    });
+
     let player = new Player(
       this.playerInfo.maxHealth,
       this.playerInfo.maxEnergy,
@@ -100,7 +115,6 @@ export default class Run {
       this.playerInfo.attribute,
     );
 
-    const stageIndex = this.stages.length;
     const rewardSetCount = stageIndex === 1 ? 3 : 2;
     let nextStage = new Stage(
       player,
@@ -108,6 +122,10 @@ export default class Run {
       REWARDS[stageIndex],
       rewardSetCount,
     );
+    if (stageIndex === 1) {
+      nextStage.rewardSetsAreBundles = true;
+      nextStage.rewardSelectionCount = 1;
+    }
     this.stages.push(nextStage);
 
     return nextStage;
@@ -141,6 +159,10 @@ export default class Run {
     return this.stages[this.stages.length - 1];
   }
 
+  isFinalStage(stage) {
+    return this.stages.indexOf(stage) === ENEMIES.length - 1;
+  }
+
   nextTurn() {
     let stage = this.getCurrentStage();
     let result = stage.nextTurn();
@@ -156,7 +178,11 @@ export default class Run {
 export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)
   // Logic cards belong in the logic deck, so only playable cards are offered
   // through the normal card reward screen.
-  .filter((card) => card.type === "s" || card.type === "r")
+  .filter(
+    (card) =>
+      (card.type === "s" || card.type === "r") &&
+      card.tags?.rewardStage !== 2,
+  )
   .map((card) => ({
     card: CARDLIST.pick(card.name),
     stage: 1,
@@ -164,7 +190,23 @@ export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)
 
 const REWARDS = [
   STAGE_ONE_REWARDS,
-  STAGE_ONE_REWARDS,
+  [
+    {
+      card: CARDLIST.pick("Ether Pupil"),
+      item: ITEMLIST.pick("Leaf Bookmark"),
+      stage: 2,
+    },
+    {
+      card: CARDLIST.pick("The Messenger"),
+      item: ITEMLIST.pick("Sacred Mark"),
+      stage: 2,
+    },
+    {
+      card: CARDLIST.pick("Demon's Conduit"),
+      item: ITEMLIST.pick("Centipede Sacrifice"),
+      stage: 2,
+    },
+  ],
   [],
 ];
 

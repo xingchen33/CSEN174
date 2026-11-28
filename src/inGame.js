@@ -402,6 +402,7 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
   characterBase.healthBar = { fill: healthFill, label: healthLabel };
   characterBase.statusDisplay = statuses;
   characterBase.eventLog = eventLog;
+  characterBase.attributeDisplay = attribute;
 
   if (baseClass === "player-base") {
     document.getElementById("player-energy")?.remove();
@@ -435,6 +436,11 @@ function updateHealthBar(character, characterBase) {
     characterBase.healthBar.fill.classList.remove("lowHealth")
   characterBase.healthBar.fill.style.width = `${percentage}%`;
   characterBase.healthBar.label.textContent = `${character.health} / ${character.maxHealth}`;
+  if (characterBase.attributeDisplay) {
+    characterBase.attributeDisplay.textContent = character.attribute
+      ? character.attribute.charAt(0).toUpperCase() + character.attribute.slice(1)
+      : "Unknown attribute";
+  }
   updateStatusDisplay(character, characterBase);
 
   let active_energy = document.getElementById("player-energy");
@@ -517,6 +523,11 @@ function renderEnemies(enemies) {
 }
 
 function updateEnemyAction(enemy, enemyElement) {
+  if (enemy.isDead()) {
+    enemyElement.actionLabel.textContent = "Defeated";
+    return;
+  }
+
   const move = enemy.nextMove;
   if (!move) {
     enemyElement.actionLabel.textContent = "No action";
@@ -563,7 +574,7 @@ function updateEnemyAction(enemy, enemyElement) {
   }
 
   if (move.heal) {
-    actionParts.push(`Heal ${amount}`);
+    actionParts.push(`Heal ${move.heal}`);
   }
 
   enemyElement.actionLabel.replaceChildren();
@@ -617,9 +628,11 @@ renderStageViews();
 
 window.refreshHealthBars = () => {
   updateHealthBar(stage.player, playerView);
-  enemyViews.forEach(({ character, element }) =>
-    updateHealthBar(character, element),
-  );
+  enemyViews.forEach(({ character, element }) => {
+    element.hidden = character.isDead();
+    element.classList.toggle("hidden", character.isDead());
+    updateHealthBar(character, element);
+  });
 };
 window.refreshHands = renderHands;
 
@@ -670,6 +683,9 @@ const endTurnButton = document.getElementById("end-turn-button");
 const gameOverScreen = document.getElementById("game-over-screen");
 const runStatsList = document.getElementById("run-stats-list");
 const playAgainButton = document.getElementById("play-again-button");
+const victoryScreen = document.getElementById("victory-screen");
+const victoryStatsList = document.getElementById("victory-stats-list");
+const victoryRestartButton = document.getElementById("victory-restart-button");
 const rewardScreen = document.getElementById("reward-screen");
 const rewardOptions = document.getElementById("reward-options");
 const rewardStatus = document.getElementById("reward-status");
@@ -702,6 +718,31 @@ function showDefeatScreen() {
   gameOverScreen.hidden = false;
 }
 
+function showVictoryScreen() {
+  if (!victoryScreen || !victoryStatsList) {
+    return;
+  }
+
+  const stats = {
+    "Turns survived": run.stats.turnsSurvived,
+    "Damage dealt": run.stats.damageDone,
+    "Damage taken": run.stats.damageTaken,
+    "HP healed": run.stats.hpHealed,
+    "Cards played": run.stats.cardsPlayed,
+  };
+
+  victoryStatsList.replaceChildren();
+  for (const [label, value] of Object.entries(stats)) {
+    const name = document.createElement("dt");
+    name.textContent = label;
+    const amount = document.createElement("dd");
+    amount.textContent = value;
+    victoryStatsList.append(name, amount);
+  }
+
+  victoryScreen.hidden = false;
+}
+
 if (playAgainButton) {
   playAgainButton.addEventListener("click", () => {
     // Reloading the game entry point constructs a fresh Run and Stage.
@@ -709,9 +750,16 @@ if (playAgainButton) {
   });
 }
 
+if (victoryRestartButton) {
+  victoryRestartButton.addEventListener("click", () => {
+    window.location.reload();
+  });
+}
+
 function rewardLabel(reward) {
   if (reward?.card) {
-    return reward.card.name;
+    const itemLabel = reward.item ? ` + ${reward.item.name}` : "";
+    return `${reward.card.name}${itemLabel}`;
   }
   if (reward?.item) {
     return reward.item.name ?? "Item";
@@ -721,18 +769,26 @@ function rewardLabel(reward) {
 
 function selectReward(reward, option) {
   const set = option.closest(".reward-set");
-  if (option.classList.contains("selected") || set?.dataset.selected === "true") {
+  if (
+    !set ||
+    option.classList.contains("selected") ||
+    set.dataset.selected === "true" ||
+    (stage.rewardSelectionCount === 1 && stage.selectedRewardSets?.size > 0)
+  ) {
     return;
   }
 
   if (reward.card) {
     stage.player.cardDeck.drawPile.push(reward.card);
-  } else if (reward.item) {
+  }
+  if (reward.item) {
     stage.player.items[reward.item.name] = reward.item;
   }
 
   stage.selectedRewards ??= [];
+  stage.selectedRewardSets ??= new Set();
   stage.selectedRewards.push(reward);
+  stage.selectedRewardSets.add(set);
   option.classList.add("selected");
   if (set) {
     set.dataset.selected = "true";
@@ -741,7 +797,7 @@ function selectReward(reward, option) {
     });
   }
   rewardStatus.textContent = `Selected ${stage.selectedRewards.length} of ${stage.rewardSets.length}: ${rewardLabel(reward)}`;
-  if (stage.selectedRewards.length >= stage.rewardSets.length) {
+  if (stage.selectedRewardSets.size >= stage.rewardSelectionCount) {
     startNextStage();
   }
 }
@@ -757,6 +813,7 @@ function startNextStage() {
   stage = run.createNextStage();
 
   gameOverScreen.hidden = true;
+  victoryScreen.hidden = true;
   rewardScreen.hidden = true;
   endTurnButton.disabled = false;
   turnIndicator.textContent = `Player Action · Turn ${stage.turnCount + 1}`;
@@ -783,7 +840,10 @@ function showRewards() {
   rewardOptions.replaceChildren();
   rewardStatus.textContent = "";
   stage.selectedRewards = [];
-  stage.rewardSets = run.getRewardSets(stage.rewards, stage.rewardSetCount);
+  stage.selectedRewardSets = new Set();
+  stage.rewardSets = stage.rewardSetsAreBundles
+    ? stage.rewards.map((reward) => [reward])
+    : run.getRewardSets(stage.rewards, stage.rewardSetCount);
   stage.rewardSets.forEach((rewards, setIndex) => {
     const rewardSet = document.createElement("section");
     rewardSet.classList.add("reward-set");
@@ -801,7 +861,8 @@ function showRewards() {
         const cardElement = generateVisualCard(reward.card);
         playCardVisual(cardElement);
         option.appendChild(cardElement);
-      } else {
+      }
+      if (reward.item) {
         const itemName = document.createElement("span");
         itemName.classList.add("reward-item-name");
         itemName.textContent = rewardLabel(reward);
@@ -842,6 +903,7 @@ if (endTurnButton) {
 
     enemyViews.forEach(({ character, element }) => {
       element.hidden = character.isDead();
+      element.classList.toggle("hidden", character.isDead());
       updateEnemyAction(character, element);
     });
 
@@ -849,7 +911,11 @@ if (endTurnButton) {
       run.recordStageStats(stage);
       turnIndicator.textContent = "Victory";
       endTurnButton.disabled = true;
-      showRewards();
+      if (run.isFinalStage(stage)) {
+        showVictoryScreen();
+      } else {
+        showRewards();
+      }
     } else if (result === "loss") {
       turnIndicator.textContent = "Defeat";
       endTurnButton.disabled = true;

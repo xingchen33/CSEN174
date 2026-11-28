@@ -52,6 +52,7 @@ export default class Card {
     this.effects = effects;
     this.baseEnergy = energy;
     this.target = target;
+    this.defaultTarget = target;
     this.conditions = conditions;
     this.block = block;
     this.counters = counters;
@@ -212,10 +213,10 @@ export const CARDLIST = {
     "Ether Pupil": new Card(
       "r",
       "Ether Pupil",
-      "Play a natural card from your hand",
-      { playNatural: 1 },
+      "Change your attribute to Natural. Play a Natural card from your hand.",
+      { changeAttribute: "natural", playNatural: 1 },
       1,
-      "enemy",
+      "self",
       null,
       null,
       {
@@ -236,7 +237,7 @@ export const CARDLIST = {
           "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
         },
       },
-      { attribute: "natural" },
+      { attribute: "natural", unique: true, rewardStage: 2 },
     ),
     "Cure Wound": new Card(
       "s",
@@ -797,6 +798,30 @@ export const CARDLIST = {
         },
       },
       { attribute: "void" },
+    ),
+    "The Messenger": new Card(
+      "s",
+      "The Messenger",
+      "Change your attribute to Light. Deal 3 damage to all enemies and give all enemies power -4.",
+      { changeAttribute: "light", allEnemiesDamage: 3, enemyPower: -4 },
+      1,
+      "allEnemies",
+      null,
+      null,
+      { front_img: "./assets/themessanger.png" },
+      { attribute: "light", unique: true, rewardStage: 2 },
+    ),
+    "Demon's Conduit": new Card(
+      "s",
+      "Demon's Conduit",
+      "Deal 5x2 damage to an enemy. Gain power +2.",
+      { damage: 5, hits: 2, selfPower: 2 },
+      2,
+      "enemy",
+      null,
+      null,
+      { front_img: "./assets/demonsconduit.png" },
+      { attribute: "dark", unique: true, rewardStage: 2 },
     ),
   },
 };

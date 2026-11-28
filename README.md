@@ -4,5 +4,6 @@ You use your energy (circle in the bottom left) to cast spells (from your "card 
 These spells target entities (either the player or the enemy), with the goal of reducing the HP of the enemies to zero before they do the same to you.
 
 ## Glossary
-Power: Having higher power means your hits deal more damage. Can be negative.
-Defense: Having higher defense means hits against you deal less damage. Can be negative.
+- Power: Having higher power means your hits deal more damage. Can be negative.
+
+- Defense: Having higher defense means hits against you deal less damage. Can be negative.

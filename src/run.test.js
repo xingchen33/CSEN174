@@ -20,7 +20,9 @@ test("adding a stage works as expected", () => {
 
 test("stage one rewards include every playable card", () => {
   const playableCards = Object.values(CARDLIST.cards).filter(
-    (card) => card.type === "s" || card.type === "r",
+    (card) =>
+      (card.type === "s" || card.type === "r") &&
+      card.tags?.rewardStage !== 2,
   );
 
   expect(STAGE_ONE_REWARDS).toHaveLength(playableCards.length);
@@ -64,13 +66,19 @@ test("reward sets have no duplicates within a set but allow replacement", () => 
   });
 });
 
-test("stage two offers three sets from the stage one reward pool", () => {
+test("stage two offers the three legendary card-item bundles", () => {
   const run = new Run("basic", "basic", 2);
   run.createNextStage();
   const stageTwo = run.createNextStage();
 
   expect(stageTwo.rewardSetCount).toBe(3);
-  expect(stageTwo.rewards).toBe(STAGE_ONE_REWARDS);
+  expect(stageTwo.rewardSelectionCount).toBe(1);
+  expect(stageTwo.rewards.map((reward) => reward.card.name)).toEqual([
+    "Ether Pupil",
+    "The Messenger",
+    "Demon's Conduit",
+  ]);
+  expect(stageTwo.rewards.every((reward) => reward.item)).toBe(true);
 });
 
 test("creating the next stage adds a new stage to the run", () => {

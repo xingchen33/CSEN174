@@ -33,10 +33,11 @@ export default class Player extends Entity {
     this.extraDraws = 0;
     logicDeck.shuffleDeck();
 
-    this.cardDeck.draw(this.startingSpellCount);
-    this.logicDeck.draw(this.startingLogicCount);
-
     this.items = items;
+    this.stageDrawBonus = this.items["Leaf Bookmark"] ? 2 : 0;
+
+    this.cardDeck.draw(this.startingSpellCount + this.stageDrawBonus);
+    this.logicDeck.draw(this.startingLogicCount);
 
     // This is an array of objects, some of which are objects
     // Spells have targets
@@ -44,6 +45,7 @@ export default class Player extends Entity {
     this.currentMove = [];
     this.previousMoves = [];
     this.lastPlayError = null;
+    this.cardsPlayed = 0;
   }
 
   playCard(pos, target = null, location = null, deck = this.cardDeck) {
@@ -100,7 +102,11 @@ export default class Player extends Entity {
       return false;
     }
     if (this.evaluateCard(playing, selectedLocation)) {
+      // The target is copied into currentMove by evaluateCard. Reset the
+      // reusable card in the deck so its next play asks for a fresh target.
+      playing.target = playing.defaultTarget ?? originalTarget;
       deck.discard(1, [pos]);
+      this.cardsPlayed += 1;
       return true;
     }
 
@@ -359,7 +365,7 @@ export default class Player extends Entity {
     this.logicDeck.draw(this.startingLogicCount);
 
     this.cardDeck.discardHand();
-    this.cardDeck.draw(this.startingSpellCount + this.extraDraws);
+    this.cardDeck.draw(this.startingSpellCount + this.stageDrawBonus);
 
     this.energy = this.maxEnergy;
   }
@@ -376,5 +382,17 @@ export const ITEMLIST = {
   },
   items: {
     "Rubber Duck": { name: "Rubber Duck" },
+    "Leaf Bookmark": {
+      name: "Leaf Bookmark",
+      effect: "Draw 2 more cards from your card deck at the start of each stage.",
+    },
+    "Sacred Mark": {
+      name: "Sacred Mark",
+      effect: "The first time you heal each turn, all enemies lose 2 power.",
+    },
+    "Centipede Sacrifice": {
+      name: "Centipede Sacrifice",
+      effect: "The first time you receive damage each turn, gain 2 power.",
+    },
   },
 };
