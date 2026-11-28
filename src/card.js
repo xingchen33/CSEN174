@@ -622,6 +622,22 @@ export const CARDLIST = {
       null,
       {
         front_img: "./assets/lightrain.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #9de9ed, #f1cca4)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #9de9ed, #f1cca4)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #9de9ed, #f1cca4)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "light" },
     ),
@@ -640,6 +656,22 @@ export const CARDLIST = {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
         },
+        name: {
+          "bg-color": "linear-gradient(.90turn, #ffffff, #edd49e)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #ffffff, #edd49e)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #ffffff, #edd49e)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "light" },
     ),
@@ -654,6 +686,22 @@ export const CARDLIST = {
       null,
       {
         front_img: "./assets/holyarrow.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #4a328b, #deed9e)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn,  #4a328b, #deed9e)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn,  #4a328b, #deed9e)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "light" },
     ),
@@ -676,6 +724,22 @@ export const CARDLIST = {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
         },
+        name: {
+          "bg-color": "linear-gradient(.90turn, #5fd1d5, #6a0753)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #5fd1d5, #6a0753)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #5fd1d5, #6a0753)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "light" },
     ),
@@ -690,6 +754,22 @@ export const CARDLIST = {
       null,
       {
         front_img: "./assets/loveandrage.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #d55fc7, #d59113)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #d55fc7, #d59113)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #d55fc7, #d59113)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "light" },
     ),
@@ -710,6 +790,22 @@ export const CARDLIST = {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
         },
+        name: {
+          "bg-color": "linear-gradient(.90turn, #d55fd5, #2bb331)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #d5825f, #13d0b7)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #d5825f, #13d0b7)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "natural" },
     ),
@@ -728,6 +824,22 @@ export const CARDLIST = {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
         },
+        name: {
+          "bg-color": "linear-gradient(.90turn, #4edf75, #6e8986)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #4edf75, #6e8986)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #4edf75, #6e8986)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "natural" },
     ),
@@ -742,6 +854,22 @@ export const CARDLIST = {
       null,
       {
         front_img: "./assets/golemstrike.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #f2ad90, #c0ad83)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #f2ad90, #c0ad83)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #f2ad90, #c0ad83)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "natural" },
     ),
@@ -756,6 +884,22 @@ export const CARDLIST = {
       null,
       {
         front_img: "./assets/explosiveparts.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #e56b36, #cfdd38)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #e56b36, #cfdd38)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #e56b36, #cfdd38)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "natural" },
     ),
@@ -770,6 +914,22 @@ export const CARDLIST = {
       null,
       {
         front_img: "./assets/vaporization.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #96dfdf, #ffffff)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #96dfdf, #ffffff)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #96dfdf, #ffffff)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "natural" },
     ),
@@ -786,6 +946,22 @@ export const CARDLIST = {
         front_img: "./assets/synchronization.png",
         type: {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
+          "text-color": "#000000",
+        },
+        name: {
+          "bg-color": "linear-gradient(.90turn, #9a5fd5, #156459)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #9a5fd5, #156459)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #9a5fd5, #156459)",
           "text-color": "#000000",
         },
       },
@@ -808,6 +984,22 @@ export const CARDLIST = {
           "bg-color": "linear-gradient(.90turn, #9235de, #de35d0)",
           "text-color": "#000000",
         },
+        name: {
+          "bg-color": "linear-gradient(.0turn, #5fd1d5, #156459)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.0turn, #5fd1d5, #156459)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #5fd1d5, #156459)",
+          "text-color": "#000000",
+        },
       },
       { attribute: "void" },
     ),
@@ -820,7 +1012,24 @@ export const CARDLIST = {
       "allEnemies",
       null,
       null,
-      { front_img: "./assets/themessanger.png" },
+      { front_img: "./assets/themessanger.png",
+        name: {
+          "bg-color": "linear-gradient(.90turn, #cbcbcb, #e1e193)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #cbcbcb, #e1e193)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #cbcbcb, #e1e193)",
+          "text-color": "#000000",
+        },
+      },
       { attribute: "light", unique: true, rewardStage: 2 },
     ),
     "Demon's Conduit": new Card(
@@ -832,7 +1041,25 @@ export const CARDLIST = {
       "enemy",
       null,
       null,
-      { front_img: "./assets/demonsconduit.png" },
+      { front_img: "./assets/demonsconduit.png" , 
+        name: {
+          "bg-color": "linear-gradient(.90turn, #c75fd5, #641515)",
+          "text-color": "#000000",
+        },
+        description: {
+          "bg-color": "linear-gradient(.90turn, #c75fd5, #641515)",
+          "text-color": "#000000",
+        },
+        energy: {
+          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
+          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
+        },
+        block: {
+          "bg-color": "linear-gradient(.90turn, #c75fd5, #641515)",
+          "text-color": "#000000",
+        },
+
+      },
       { attribute: "dark", unique: true, rewardStage: 2 },
     ),
   },
