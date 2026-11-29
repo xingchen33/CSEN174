@@ -70,7 +70,11 @@ export default class Stage {
         damage += this.player.statuses.power ?? 0;
       }
       const bonus = this.player.spellDamageBonus;
-      if (actionType === "s" && bonus && target !== this.player) {
+      const bonusApplies =
+        bonus &&
+        (bonus.condition == null ||
+          this.player.evaluateCondition(bonus.condition, target));
+      if (actionType === "s" && bonusApplies && target !== this.player) {
         damage += bonus.amount;
       }
       damage = Math.max(0, damage);
@@ -169,7 +173,10 @@ export default class Stage {
         enemy.buff("defense", value),
       );
     } else if (key === "changeAttribute") {
-      this.player.attribute = value;
+      if (this.player.attribute !== value) {
+        this.player.attributeChangedThisTurn = true;
+        this.player.attribute = value;
+      }
     } else if (key === "removeNegativeBuffLayers") {
       this.removeNegativeStatuses(this.player, value);
     } else if (key === "draw") {
@@ -303,6 +310,13 @@ export default class Stage {
     this.turnEvents = [];
     this.itemTriggers.healedThisTurn = false;
     this.itemTriggers.damagedThisTurn = false;
+
+    // Conditions are evaluated before this turn's actions resolve. Preserve
+    // the previous turn's result, then collect any changes made this turn for
+    // the next pass.
+    this.player.attributeChangedLastTurn = this.player.attributeChangedThisTurn;
+    this.player.attributeChangedThisTurn = false;
+
     const beforePlayerActions = this.snapshotEntities();
     const actions = this.player.useMove();
     actions.forEach((action) => this.resolveAction(action));
@@ -346,8 +360,22 @@ export default class Stage {
       }
     });
     this.recordTurnChanges(beforeEnemyActions);
+
+    const beforeActionEnd = this.snapshotEntities();
+    const actionEndActions = this.player.useMove(
+      this.player.currentMove,
+      "action ends",
+    );
+    actionEndActions.forEach((action) => this.resolveAction(action));
+    this.recordTurnChanges(beforeActionEnd);
+
     if (this.player.isDead()) {
       return "loss";
+    }
+
+    this.enemies = this.enemies.filter((enemy) => !enemy.isDead());
+    if (this.enemies.length === 0) {
+      return "win";
     }
 
     const extraEnergy = this.player.nextTurnEnergy ?? 0;

@@ -48,6 +48,8 @@ export default class Player extends Entity {
     this.currentMove = [];
     this.lastPlayError = null;
     this.cardsPlayed = 0;
+    this.attributeChangedThisTurn = false;
+    this.attributeChangedLastTurn = false;
   }
 
   // Places a card into the current move, handling all things such as
@@ -267,11 +269,36 @@ export default class Player extends Entity {
 
   // Checks if some conditions (for a counter OR condition)
   // are valid for a given target
-  evaluateCondition(condition, target) {
+  evaluateCondition(condition, target, trigger = null) {
     if (condition && typeof condition === "object") {
       const conditionTarget = condition.target ?? target;
-      if (condition.trigger === "attack") {
-        return conditionTarget?.nextMove?.damage > 0;
+      if (condition.trigger === "action ends") {
+        return trigger === "action ends";
+      }
+      if (condition.trigger === "attribute changed") {
+        if (trigger !== null) {
+          return false;
+        }
+        return (
+          this.attributeChangedThisTurn || this.attributeChangedLastTurn
+        );
+      }
+      if (trigger !== null && condition.trigger !== trigger) {
+        return false;
+      }
+      if (
+        condition.trigger === "attack" ||
+        condition.trigger === "have attacked"
+      ) {
+        const nextMove = conditionTarget?.nextMove;
+        return (
+          nextMove?.damage > 0 ||
+          (nextMove?.random &&
+            conditionTarget.moves?.some((move) => move.damage > 0))
+        );
+      }
+      if (condition.trigger === "gains power-") {
+        return (conditionTarget?.statuses?.power ?? 0) < 0;
       }
       return false;
     }
@@ -286,7 +313,7 @@ export default class Player extends Entity {
   }
 
   // Turn a move into a sequence of actions to be evaluated
-  useMove(selectedMove = this.currentMove) {
+  useMove(selectedMove = this.currentMove, trigger = null, inTriggeredBlock = false) {
     // Iterate through all elements of the current move
     let steps_of_effects = [];
 
@@ -307,10 +334,10 @@ export default class Player extends Entity {
           for (
             let iteration = 0;
             iteration < maxIterations &&
-            this.evaluateCondition(condition, conditionTarget);
+            this.evaluateCondition(condition, conditionTarget, trigger);
             iteration += 1
           ) {
-            const steps = this.useMove(move.block ?? []);
+            const steps = this.useMove(move.block ?? [], trigger, true);
             steps_of_effects.push(...steps);
             if (move.name === "If") {
               break;
@@ -318,6 +345,10 @@ export default class Player extends Entity {
           }
         }
       } else {
+        if (trigger !== null && !inTriggeredBlock) {
+          continue;
+        }
+
         const effects = move.effects ?? {};
         const keys = Object.keys(effects);
         for (let j = 0; j < keys.length; j++) {
@@ -328,6 +359,7 @@ export default class Player extends Entity {
             let condition_satisfied = this.evaluateCondition(
               value.requires,
               move.target,
+              trigger,
             );
 
             if (condition_satisfied) {

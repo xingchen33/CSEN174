@@ -89,6 +89,10 @@
   width: 100%;
 }
 
+.enemy-base .entity-event-log {
+  top: -2rem;
+}
+
 .enemy-vitals {
   position: relative;
   display: flex;

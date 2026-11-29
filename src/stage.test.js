@@ -36,3 +36,22 @@ test("stage resolution updates damage metadata and removes defeated enemies", ()
   expect(stage.stats.damageDone).toBe(5);
   expect(stage.enemies).toHaveLength(0);
 });
+
+test("Holy Water only boosts spells against enemies with negative power", () => {
+  const player = createPlayer();
+  const negativePowerEnemy = new Enemy(100, [], "Negative Power");
+  const normalEnemy = new Enemy(100, [], "Normal Power");
+  negativePowerEnemy.buff("power", -1);
+  const stage = new Stage(player, [negativePowerEnemy, normalEnemy], []);
+
+  player.spellDamageBonus = {
+    amount: 5,
+    condition: "enemyPowerNegative",
+  };
+
+  stage.dealDamage(negativePowerEnemy, 5, 1, "s");
+  stage.dealDamage(normalEnemy, 5, 1, "s");
+
+  expect(negativePowerEnemy.health).toBe(90);
+  expect(normalEnemy.health).toBe(95);
+});
