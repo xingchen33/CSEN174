@@ -85,7 +85,7 @@ export function generateVisualCard(card) {
   base.addEventListener("mouseenter", () => {
     let flipSound = new Audio("./assets/flip.mp3");
     flipSound.volume = 0.5;
-    flipSound.play();
+    flipSound.play().catch((error)=>{});
   });
 
   return base;
