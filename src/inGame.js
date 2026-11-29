@@ -254,7 +254,7 @@ function selectCodePosition(position) {
   if (!pendingCard) {
     return;
   }
-  new Audio("./assets/click.mp3").play();
+  new Audio("./assets/click.mp3").play().catch((error)=>{});
 
   pendingCard.position = position;
 
