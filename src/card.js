@@ -86,8 +86,8 @@ export const CARDLIST = {
     Fireball: new Card(
       "s",
       "Fireball",
-      "Deal 5 damage.",
-      { burn: true, damage: 5 },
+      "Deal 500 damage FOR DEBUG PURPOSES.",
+      { burn: true, damage: 500 },
       1,
       "enemy",
       null,
@@ -390,8 +390,8 @@ export const CARDLIST = {
     Feed: new Card(
       "r",
       "Feed",
-      "Draw 1 card, trash 1 card.",
-      { draw: 1, trash: 1 },
+      "Draw 2 cards",
+      { draw: 2 },
       0,
       "self",
       null,

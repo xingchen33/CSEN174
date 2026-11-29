@@ -174,12 +174,6 @@ export default class Stage {
       this.removeNegativeStatuses(this.player, value);
     } else if (key === "draw") {
       this.player.extraDraws += value;
-    } else if (key === "trash") {
-      const count = Math.min(value, this.player.cardDeck.hand.length);
-      this.player.cardDeck.discard(
-        count,
-        Array.from({ length: count }, (_, i) => i),
-      );
     } else if (key === "damagePerBlock") {
       const damage =
         Math.floor((this.player.block ?? 0) / value.every) * value.amount;
