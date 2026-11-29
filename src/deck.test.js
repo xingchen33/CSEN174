@@ -68,7 +68,7 @@ test("drawing from a deck which would usually have enough cards reshuffles", () 
 
 test("energy of cards is gettable", () => {
   let deck = new SimpleDeck("basic");
-  expect(deck.drawPile[0].getEnergy()).not.toBe(undefined);
+  expect(deck.drawPile[0].baseEnergy).not.toBe(undefined);
 });
 
 test("cards can be sorted alphabetically without changing deck order", () => {

@@ -4,71 +4,61 @@ import SimpleDeck from "./simpleDeck.js";
 const CARD_PRESETS = {
   empty: [],
   basic: [
-    CARDLIST.pick("Fireball"),
-    CARDLIST.pick("Curse"),
-    CARDLIST.pick("Cure Wound"),
-    CARDLIST.pick("Mind Shock"),
-    CARDLIST.pick("Fuel"),
-    CARDLIST.pick("Bondage"),
+    "Fireball",
+    "Curse",
+    "Cure Wound",
+    "Mind Shock",
+    "Fuel",
+    "Bondage",
   ],
 };
 
 export default class CardDeck extends SimpleDeck {
+  /**
+   * @param {string} preset - Which of the card deck presets to use
+   */
   constructor(preset) {
     super("empty");
 
-    // It is POSSIBLE this is more structured cloning than needs to happen
+    this.preset = preset;
     // "Top" of the deck is drawPile[0]
-    this.drawPile = CARD_PRESETS[preset].map((card) => {
-      const copy = structuredClone(card);
-      Object.setPrototypeOf(copy, Object.getPrototypeOf(card));
-      return copy;
-    });
-    this.hand = [];
+    this.drawPile = CARD_PRESETS[preset].map((name) =>
+      CARDLIST.pick(name),
+    );
+
     // More recently discarded cards go at the end of the graveyard
     this.graveyard = [];
   }
 
+  // Move all of the graveyard cards back into the draw pile
+  // Does not shuffle
   refill() {
     this.drawPile.push(...this.graveyard);
     this.graveyard = [];
   }
 
-  /**
-   * @param {number} refill - Should the graveyard be shuffled back into the deck?
-   */
   draw(n) {
-    // Normal behavior
     if (n <= this.drawPile.length) {
-      this.hand.push(...this.drawPile.slice(0, n));
-      this.drawPile = this.drawPile.slice(n);
-      return;
+      return super.draw(n);
     }
 
-    // Draw then, reshuffle deck
-    let remaining = n - this.drawPile.length;
-    this.hand.push(...this.drawPile);
-    this.drawPile = [];
+    const remaining = n - this.drawPile.length;
+    super.draw(this.drawPile.length);
     this.refill();
     this.shuffleDeck();
 
-    // Finish drawing
-    if (remaining <= this.drawPile.length) {
-      this.hand.push(...this.drawPile.slice(0, remaining));
-      this.drawPile = this.drawPile.slice(remaining);
-      return;
-    }
-
-    this.hand.push(...this.drawPile);
-    this.drawPile = [];
-    // No cards remaining to draw
+    // SimpleDeck.draw() draws everything available if remaining exceeds the
+    // reshuffled deck, which is the desired behavior here.
+    super.draw(remaining);
   }
 
+  // Discard the player's full hand
   discardHand() {
     this.graveyard.push(...this.hand);
     this.hand = [];
   }
 
+  // Discard cards to the graveyard
   discard(count, pos) {
     if (count != pos.length) {
       console.log(`Cannot discard ${count} cards at positions: ${pos}`);
@@ -77,7 +67,7 @@ export default class CardDeck extends SimpleDeck {
 
     if (pos.some((e) => e < 0 || e >= this.hand.length)) {
       console.log(
-        `Cannot discard at posisition ${pos} when hand has ${this.hand.length} card(s)`,
+        `Cannot discard at position ${pos} when hand has ${this.hand.length} card(s)`,
       );
       return;
     }

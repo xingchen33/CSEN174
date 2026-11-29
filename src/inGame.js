@@ -1,18 +1,9 @@
+// All JS code to run inGame.html
 import Run from "./run.js";
 import { generateVisualCard, playCardVisual } from "./cardFrontend.js";
-import Player from "./player.js";
-
-// The game entry point creates one run and starts its first stage when the
-// player arrives from the main menu.
-const run = new Run("basic");
-let stage = run.createNextStage();
-let pendingCard = null;
-let playerView = null;
-let enemyViews = [];
 
 function renderHand(deck, containerId, label) {
   const container = document.getElementById(containerId);
-  container.innerHTML = "";
   container.replaceChildren();
 
   const heading = document.createElement("h2");
@@ -226,10 +217,7 @@ function cardCanTargetPlayer(card, location = null) {
   }
 
   return (
-    card.target === "player" ||
-    card.target === "ally" ||
-    card.target === "a" ||
-    card.effects?.damage != null
+    card.target === "player" || card.target === "ally" || card.target === "a"
   );
 }
 
@@ -243,28 +231,19 @@ function handleCardClick(card, deck = stage.player.cardDeck) {
     return;
   }
 
-  if (cardRequiresTarget(card)) {
-    pendingCard = {
-      card,
-      deck,
-      cardIndex,
-      positions: getCardPositions(card),
-    };
-    turnIndicator.textContent = `Choose where to place ${card.name}`;
-    renderCode();
-    return;
-  }
-
   pendingCard = {
     card,
     deck,
     cardIndex,
     positions: getCardPositions(card),
   };
+
+  if (cardRequiresTarget(card)) {
+    turnIndicator.textContent = `Choose where to place ${card.name}`;
+  }
   renderCode();
 }
 
-// TODO add Pointer support here
 function getCardPositions(card) {
   const positionType =
     { s: "statement", r: "ritual", l: "statement" }[card.type] ?? card.type;
@@ -328,6 +307,7 @@ function cancelPendingCard() {
   turnIndicator.textContent = "Player Action";
 }
 
+// After everything
 function playCard(cardIndex, target, location, deck = stage.player.cardDeck) {
   const played = stage.player.playCard(cardIndex, target, location, deck);
 
@@ -335,7 +315,7 @@ function playCard(cardIndex, target, location, deck = stage.player.cardDeck) {
     clearTargetSelection();
     renderHands();
     renderCode();
-    window.refreshHealthBars();
+    refreshHealthBars();
     turnIndicator.textContent = "Player Action";
   } else {
     // Keep the card pending so the player can try again or use Cancel Card.
@@ -344,9 +324,6 @@ function playCard(cardIndex, target, location, deck = stage.player.cardDeck) {
       "The card could not be played. Choose again or cancel.";
   }
 }
-
-window.refreshHands = renderHands;
-window.refreshCode = renderCode;
 
 function renderCharacter(character, container, baseClass, imageClass, label) {
   if (!container) {
@@ -406,7 +383,7 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
   if (baseClass === "player-base") {
     document.getElementById("player-energy")?.remove();
     document.getElementById("player-item")?.remove();
-    let playScreen = document.getElementById("play-screen");
+    const playScreen = document.getElementById("play-screen");
 
     const item = document.createElement("div");
     item.id = "player-item";
@@ -424,7 +401,7 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
     const energy = document.createElement("div");
     energy.id = "player-energy";
     const energyLabel = document.createElement("p");
-    energyLabel.innerHTML = "Energy";
+    energyLabel.textContent = "Energy";
     energy.appendChild(energyLabel);
     playScreen.appendChild(energy);
   }
@@ -459,11 +436,7 @@ function updatePlayerItem(player) {
 }
 
 function getItemAsset(itemName) {
-  return {
-    "Leaf Bookmark": "leafbookmark.png",
-    "Sacred Mark": "sacredmark.png",
-    "Centipede Sacrifice": "centipedesacrifice.png",
-  }[itemName] ?? "icon.png";
+  return ITEM_ASSETS[itemName] ?? "icon.png";
 }
 
 function updateHealthBar(character, characterBase) {
@@ -475,19 +448,20 @@ function updateHealthBar(character, characterBase) {
     0,
     Math.min(100, (character.health / character.maxHealth) * 100),
   );
-  if (percentage<30)
-    characterBase.healthBar.fill.classList.add("lowHealth")
-  else 
-    characterBase.healthBar.fill.classList.remove("lowHealth")
+  if (percentage < 30) characterBase.healthBar.fill.classList.add("lowHealth");
+  else characterBase.healthBar.fill.classList.remove("lowHealth");
   characterBase.healthBar.fill.style.width = `${percentage}%`;
   characterBase.healthBar.label.textContent = `${character.health} / ${character.maxHealth}`;
   if (characterBase.attributeIcon) {
     const attributeName = character.attribute?.toLowerCase();
-    const hasIcon = ["dark", "light", "natural", "void"].includes(attributeName);
+    const hasIcon = ["dark", "light", "natural", "void"].includes(
+      attributeName,
+    );
     characterBase.attributeIcon.hidden = !hasIcon;
     characterBase.attributeTooltip.hidden = !hasIcon;
     if (hasIcon) {
-      const displayName = attributeName.charAt(0).toUpperCase() + attributeName.slice(1);
+      const displayName =
+        attributeName.charAt(0).toUpperCase() + attributeName.slice(1);
       characterBase.attributeIcon.src = `./assets/${attributeName}.png`;
       characterBase.attributeIcon.alt = `${displayName} attribute`;
       characterBase.attributeTooltip.textContent = displayName;
@@ -495,10 +469,10 @@ function updateHealthBar(character, characterBase) {
   }
   updateStatusDisplay(character, characterBase);
 
-  let active_energy = document.getElementById("player-energy");
+  const activeEnergy = document.getElementById("player-energy");
 
-  if (character instanceof Player) {
-    active_energy.textContent = `${character.energy} / ${character.maxEnergy}`;
+  if (character === stage.player && activeEnergy) {
+    activeEnergy.textContent = `${character.energy} / ${character.maxEnergy}`;
     updatePlayerItem(character);
   }
 }
@@ -553,7 +527,6 @@ function renderEnemies(enemies) {
       "enemy-image",
       enemy.name,
     );
-    // enemyBase.style.right = "8%";
     enemyBase.style.right = `${12 + index * 24}%`;
     const action = document.createElement("p");
     action.classList.add("enemy-action");
@@ -592,14 +565,16 @@ function updateEnemyAction(enemy, enemyElement) {
     const hits = move.hits ?? 1;
     // Block is temporary HP, so it should not reduce the displayed attack
     // value. Defense still changes the damage number.
-    const damageByHit = enemy.getDamageBreakdownAgainst(stage.player, false);
+    const damageByHit = enemy.getDamageBreakdownAgainst(stage.player);
     const sameDamagePerHit =
-      damageByHit.length > 0 && damageByHit.every((damage) => damage === damageByHit[0]);
-    const damageText = damageByHit.length === 0
-      ? "0"
-      : sameDamagePerHit
-        ? String(damageByHit[0])
-        : damageByHit.join(" + ");
+      damageByHit.length > 0 &&
+      damageByHit.every((damage) => damage === damageByHit[0]);
+    const damageText =
+      damageByHit.length === 0
+        ? "0"
+        : sameDamagePerHit
+          ? String(damageByHit[0])
+          : damageByHit.join(" + ");
     const attack = document.createElement("span");
     attack.textContent = `Attack ${damageText}${hits > 1 ? ` (${hits} hits)` : ""}`;
     const baseDamage = Number(move.damage);
@@ -677,21 +652,21 @@ function renderStageViews() {
   enemyViews = renderEnemies(stage.enemies);
 }
 
-renderStageViews();
-
-window.refreshHealthBars = () => {
+function refreshHealthBars() {
   updateHealthBar(stage.player, playerView);
   enemyViews.forEach(({ character, element }) => {
     element.hidden = character.isDead();
     updateHealthBar(character, element);
   });
-};
+}
 
+// "Turn Events" are the little summaries of what happened to each entity
 function showTurnEvents() {
   stage.turnEvents.forEach(({ entity, messages }) => {
-    const view = entity === stage.player
-      ? playerView
-      : enemyViews.find(({ character }) => character === entity)?.element;
+    const view =
+      entity === stage.player
+        ? playerView
+        : enemyViews.find(({ character }) => character === entity)?.element;
     if (!view?.eventLog) {
       return;
     }
@@ -718,93 +693,55 @@ function showTurnEvents() {
   });
 }
 
-window.showTurnEvents = showTurnEvents;
-
-// Keep these available while the frontend is being built so controls and
-// renderers can use the active game state.
-window.currentRun = run;
-window.currentStage = stage;
-
-const turnIndicator = document.getElementById("turn-indicator");
-if (turnIndicator) {
-  turnIndicator.textContent = "Player Action";
+// Properly format the stats into an object
+function getRunStatsDisplay() {
+  return {
+    "Turns survived": run.stats.turnsSurvived,
+    "Damage dealt": run.stats.damageDone,
+    "Damage taken": run.stats.damageTaken,
+    "HP healed": run.stats.hpHealed,
+    "Cards played": run.stats.cardsPlayed,
+  };
 }
 
-const endTurnButton = document.getElementById("end-turn-button");
-const gameOverScreen = document.getElementById("game-over-screen");
-const runStatsList = document.getElementById("run-stats-list");
-const playAgainButton = document.getElementById("play-again-button");
-const victoryScreen = document.getElementById("victory-screen");
-const victoryStatsList = document.getElementById("victory-stats-list");
-const victoryRestartButton = document.getElementById("victory-restart-button");
-const rewardScreen = document.getElementById("reward-screen");
-const rewardOptions = document.getElementById("reward-options");
-const rewardStatus = document.getElementById("reward-status");
-const skipRewardsButton = document.getElementById("skip-rewards-button");
+function renderStats(list, stats) {
+  list.replaceChildren();
+  for (const [label, value] of Object.entries(stats)) {
+    const name = document.createElement("dt");
+    name.textContent = label;
+    const amount = document.createElement("dd");
+    amount.textContent = value;
+    list.append(name, amount);
+  }
+}
 
+// Check if the defeat screen should be shown
+// AND show it if so
 function showDefeatScreen() {
   if (!gameOverScreen || !runStatsList) {
     return;
   }
 
   run.recordStageStats(stage);
-
-  const stats = {
-    "Turns survived": run.stats.turnsSurvived,
-    "Damage dealt": run.stats.damageDone,
-    "Damage taken": run.stats.damageTaken,
-    "HP healed": run.stats.hpHealed,
-    "Cards played": run.stats.cardsPlayed,
-  };
-
-  runStatsList.replaceChildren();
-  for (const [label, value] of Object.entries(stats)) {
-    const name = document.createElement("dt");
-    name.textContent = label;
-    const amount = document.createElement("dd");
-    amount.textContent = value;
-    runStatsList.append(name, amount);
-  }
+  renderStats(runStatsList, getRunStatsDisplay());
 
   gameOverScreen.hidden = false;
 }
 
+// Check if the victory screen should be shown
+// AND show it if so
 function showVictoryScreen() {
   if (!victoryScreen || !victoryStatsList) {
     return;
   }
 
-  const stats = {
-    "Turns survived": run.stats.turnsSurvived,
-    "Damage dealt": run.stats.damageDone,
-    "Damage taken": run.stats.damageTaken,
-    "HP healed": run.stats.hpHealed,
-    "Cards played": run.stats.cardsPlayed,
-  };
-
-  victoryStatsList.replaceChildren();
-  for (const [label, value] of Object.entries(stats)) {
-    const name = document.createElement("dt");
-    name.textContent = label;
-    const amount = document.createElement("dd");
-    amount.textContent = value;
-    victoryStatsList.append(name, amount);
-  }
-
+  renderStats(victoryStatsList, getRunStatsDisplay());
   victoryScreen.hidden = false;
 }
 
-if (playAgainButton) {
-  playAgainButton.addEventListener("click", () => {
-    // Reloading the game entry point constructs a fresh Run and Stage.
-    window.location.reload();
-  });
-}
-
-if (victoryRestartButton) {
-  victoryRestartButton.addEventListener("click", () => {
-    window.location.reload();
-  });
+// Wrapper just in case we get fancy later
+function restartGame() {
+  window.location.reload();
 }
 
 function rewardLabel(reward) {
@@ -868,19 +805,14 @@ function startNextStage() {
   rewardScreen.hidden = true;
   endTurnButton.disabled = false;
   turnIndicator.textContent = `Player Action · Turn ${stage.turnCount + 1}`;
-  window.currentStage = stage;
   renderStageViews();
-  window.refreshHealthBars();
-  window.refreshHands();
-  window.refreshCode();
+  refreshHealthBars();
+  renderHands();
+  renderCode();
 }
 
 function skipRewards() {
   startNextStage();
-}
-
-if (skipRewardsButton) {
-  skipRewardsButton.addEventListener("click", skipRewards);
 }
 
 function showRewards() {
@@ -931,7 +863,8 @@ function showRewards() {
 
         const itemDescription = document.createElement("p");
         itemDescription.classList.add("reward-item-description");
-        itemDescription.textContent = reward.item.effect ?? "No description available.";
+        itemDescription.textContent =
+          reward.item.effect ?? "No description available.";
         itemText.appendChild(itemDescription);
         itemDetails.appendChild(itemText);
         option.appendChild(itemDetails);
@@ -952,46 +885,76 @@ function showRewards() {
   rewardScreen.hidden = false;
 }
 
-if (endTurnButton) {
-  endTurnButton.textContent = "End Turn";
-  endTurnButton.addEventListener("click", () => {
-    let clickSound = new Audio('./assets/click.mp3');
-    clickSound.volume = 0.5;
-    clickSound.play();
+function handleEndTurn() {
+  const clickSound = new Audio("./assets/click.mp3");
+  clickSound.volume = 0.5;
+  clickSound.play();
 
+  if (pendingCard) {
+    clearTargetSelection();
+  }
+  const result = stage.passTurn();
+  showTurnEvents();
+  refreshHealthBars();
+  renderHands();
+  renderCode();
 
-    if (pendingCard) {
-      clearTargetSelection();
-    }
-    const result = stage.passTurn();
-    showTurnEvents();
-    window.refreshHealthBars();
-    window.refreshHands();
-    window.refreshCode();
-
-    enemyViews.forEach(({ character, element }) => {
-      element.hidden = character.isDead();
-      updateEnemyAction(character, element);
-    });
-
-    if (result === "win") {
-      run.recordStageStats(stage);
-      turnIndicator.textContent = "Victory";
-      endTurnButton.disabled = true;
-      if (run.isFinalStage(stage)) {
-        showVictoryScreen();
-      } else {
-        showRewards();
-      }
-    } else if (result === "loss") {
-      turnIndicator.textContent = "Defeat";
-      endTurnButton.disabled = true;
-      showDefeatScreen();
-    } else {
-      turnIndicator.textContent = `Player Action · Turn ${stage.turnCount + 1}`;
-    }
+  enemyViews.forEach(({ character, element }) => {
+    element.hidden = character.isDead();
+    updateEnemyAction(character, element);
   });
+
+  if (result === "win") {
+    run.recordStageStats(stage);
+    turnIndicator.textContent = "Victory";
+    endTurnButton.disabled = true;
+    if (run.isFinalStage(stage)) {
+      showVictoryScreen();
+    } else {
+      showRewards();
+    }
+  } else if (result === "loss") {
+    turnIndicator.textContent = "Defeat";
+    endTurnButton.disabled = true;
+    showDefeatScreen();
+  } else {
+    turnIndicator.textContent = `Player Action · Turn ${stage.turnCount + 1}`;
+  }
 }
 
-window.refreshHands();
-window.refreshCode();
+const ITEM_ASSETS = {
+  "Leaf Bookmark": "leafbookmark.png",
+  "Sacred Mark": "sacredmark.png",
+  "Centipede Sacrifice": "centipedesacrifice.png",
+};
+
+// The game entry point creates one run and starts its first stage when the
+// player arrives from the main menu.
+const run = new Run();
+let stage = run.createNextStage();
+let pendingCard = null;
+let playerView = null;
+let enemyViews = [];
+
+const turnIndicator = document.getElementById("turn-indicator");
+const endTurnButton = document.getElementById("end-turn-button");
+const gameOverScreen = document.getElementById("game-over-screen");
+const runStatsList = document.getElementById("run-stats-list");
+const playAgainButton = document.getElementById("play-again-button");
+const victoryScreen = document.getElementById("victory-screen");
+const victoryStatsList = document.getElementById("victory-stats-list");
+const victoryRestartButton = document.getElementById("victory-restart-button");
+const rewardScreen = document.getElementById("reward-screen");
+const rewardOptions = document.getElementById("reward-options");
+const rewardStatus = document.getElementById("reward-status");
+const skipRewardsButton = document.getElementById("skip-rewards-button");
+
+turnIndicator.textContent = "Player Action";
+playAgainButton?.addEventListener("click", restartGame);
+victoryRestartButton?.addEventListener("click", restartGame);
+skipRewardsButton?.addEventListener("click", skipRewards);
+endTurnButton?.addEventListener("click", handleEndTurn);
+
+renderStageViews();
+renderHands();
+renderCode();

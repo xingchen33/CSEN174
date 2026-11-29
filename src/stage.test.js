@@ -17,7 +17,6 @@ test("initializing the stage works", () => {
   expect(stage.player).toBe(player);
   expect(stage.enemies).toEqual([enemy]);
   expect(stage.turnCount).toBe(0);
-  expect(stage.turn).toBe("player");
 });
 
 test("stage resolution updates damage metadata and removes defeated enemies", () => {
@@ -36,5 +35,4 @@ test("stage resolution updates damage metadata and removes defeated enemies", ()
   expect(enemy.health).toBe(0);
   expect(stage.stats.damageDone).toBe(5);
   expect(stage.enemies).toHaveLength(0);
-  expect(stage.turn).toBe("player");
 });

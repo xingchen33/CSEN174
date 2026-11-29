@@ -43,7 +43,7 @@
 #victory-screen,
 #reward-screen {
   position: absolute;
-  z-index: 10;
+  z-index: 20;
   inset: 0;
   display: flex;
   align-items: center;
@@ -176,7 +176,7 @@
 /* Reward cards keep the same size and position when hovered. The normal
    hand-card hover effect should not make a reward card rise out of its set. */
 
-.reward-option .card-selectable:hover {
+.reward-option .card-base:hover {
   z-index: auto;
   transform: none;
   height: var(--defaultCardHeight);
@@ -247,7 +247,7 @@
 }
 
 .entity-event-log-fade {
-  animation: entity-event-fade 2.5s ease-out forwards;
+  animation: entity-event-fade 5s ease-out forwards;
 }
 
 @keyframes entity-event-fade {
@@ -319,7 +319,7 @@
 
 #player-item {
   position: absolute;
-  z-index: 20;
+  z-index: 11;
   bottom: calc(3% + 5% + 10%);
   left: 8%;
   display: flex;

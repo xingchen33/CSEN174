@@ -1,4 +1,3 @@
-// Keeps track of all the stages and certain metadata(i.e. damage dealt across all stages)
 import Stage from "./stage.js";
 import Player, { ITEMLIST } from "./player.js";
 import { CARDLIST, LOGICLIST } from "./card.js";
@@ -6,16 +5,14 @@ import SimpleDeck from "./simpleDeck.js";
 import CardDeck from "./cardDeck.js";
 import { ENEMYLIST } from "./enemy.js";
 
+const STAGE_COUNT = 3;
+
 export default class Run {
-  /**
-   * @param {string} cardPreset - Which card deck to use
-   */
-  constructor(cardPreset) {
+  constructor() {
     this.playerInfo = {
-      // Logic cards are unlocked as stages are created, rather than being
-      // selected from a preset at the start of a run.
+      // Logic cards are unlocked through other means
       logicDeck: new SimpleDeck("empty"),
-      cardDeck: new CardDeck(cardPreset),
+      cardDeck: new CardDeck("basic"),
       maxHealth: 50,
       maxEnergy: 3,
       startingSpellCount: 3,
@@ -24,7 +21,6 @@ export default class Run {
       items: {},
     };
 
-    // TODO fill out this with any stats you'd like
     this.stats = {
       turnsSurvived: 0,
       damageDone: 0,
@@ -61,21 +57,11 @@ export default class Run {
     });
   }
 
+  // Create the next stage, returning it and adding it to the stages list
   createNextStage() {
     const stageIndex = this.stages.length;
-    const unlockedLogicNames = ["If", "While", "Pointer"].slice(
-      0,
-      stageIndex + 1,
-    );
-    const ownedLogicNames = new Set(
-      [...this.playerInfo.logicDeck.drawPile, ...this.playerInfo.logicDeck.hand]
-        .map((card) => card.name),
-    );
-    unlockedLogicNames.forEach((name) => {
-      if (!ownedLogicNames.has(name)) {
-        this.playerInfo.logicDeck.drawPile.push(LOGICLIST.pick(name));
-      }
-    });
+    const newCard = ["If", "While", "While"][stageIndex];
+    this.playerInfo.logicDeck.drawPile.push(LOGICLIST.pick(newCard));
 
     let player = new Player(
       this.playerInfo.maxHealth,
@@ -105,7 +91,8 @@ export default class Run {
     return nextStage;
   }
 
-  updateStats(increment, replace = {}) {
+  // Increase the stats for the run
+  updateStats(increment) {
     for (const prop in increment) {
       if (prop in this.stats) {
         this.stats[prop] += increment[prop];
@@ -113,16 +100,12 @@ export default class Run {
         this.stats[prop] = increment[prop];
       }
     }
-
-    for (const prop in replace) {
-      this.stats[prop] = replace[prop];
-    }
   }
 
+  // The final stage is stage 3, which is index 2
   isFinalStage(stage) {
-    return this.stages.indexOf(stage) === ENEMIES.length - 1;
+    return this.stages.indexOf(stage) === STAGE_COUNT - 1;
   }
-
 }
 
 export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)
@@ -130,8 +113,7 @@ export const STAGE_ONE_REWARDS = Object.values(CARDLIST.cards)
   // through the normal card reward screen.
   .filter(
     (card) =>
-      (card.type === "s" || card.type === "r") &&
-      card.tags?.rewardStage !== 2,
+      (card.type === "s" || card.type === "r") && card.tags?.rewardStage !== 2,
   )
   .map((card) => ({
     card: CARDLIST.pick(card.name),
@@ -163,5 +145,9 @@ const REWARDS = [
 const ENEMIES = [
   [ENEMYLIST.pick("Slime")],
   [ENEMYLIST.pick("Imp"), ENEMYLIST.pick("Bell"), ENEMYLIST.pick("Raven")],
-  [ENEMYLIST.pick("Warlock"), ENEMYLIST.pick("Etherbeast"), ENEMYLIST.pick("Experimentsubject")],
+  [
+    ENEMYLIST.pick("Warlock"),
+    ENEMYLIST.pick("Etherbeast"),
+    ENEMYLIST.pick("Experimentsubject"),
+  ],
 ];

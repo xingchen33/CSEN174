@@ -4,7 +4,6 @@
 - Images for If / While / Pointer are placeholders, do we want to finalize them?
 ## Testing
 - While card
-- Pointer card
 ## Bugs
 - Debug fireball is still in the game
 - I think that attributes are not being taken into account with damage color?

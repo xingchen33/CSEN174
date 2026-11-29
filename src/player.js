@@ -1,11 +1,15 @@
 import Entity from "./entity.js";
 export default class Player extends Entity {
   /**
-   * @param {*} image - player's image icon
    * @param {int} maxHealth
    * @param {int} maxEnergy
    * @param {CardDeck} cardDeck - player's playable cards
    * @param {SimpleDeck} logicDeck - player's logic cards
+   * @param {int} startingSpellCount - The number of spell cards to start with
+   * @param {int} startingLogicCount - The number of logic cards to start with (as available)
+   * @param {Object} items - boolean map of keys. If a property is true, the player has that item
+   * @param {string} image - player's image icon path
+   * @param {string} attribute - player's starting attribute
    */
   constructor(
     maxHealth = 50,
@@ -18,7 +22,7 @@ export default class Player extends Entity {
     image = "./assets/player.png",
     attribute = "natural",
   ) {
-    super(maxHealth, image, {}, attribute);
+    super(maxHealth, image, attribute);
 
     this.maxEnergy = maxEnergy;
     this.energy = maxEnergy;
@@ -42,14 +46,15 @@ export default class Player extends Entity {
     // Spells have targets
     // Logic cards have conditions and subarrays
     this.currentMove = [];
-    this.previousMoves = [];
     this.lastPlayError = null;
     this.cardsPlayed = 0;
   }
 
+  // Places a card into the current move, handling all things such as
+  // propagating errors, spending energy, and updating stats
   playCard(pos, target = null, location = null, deck = this.cardDeck) {
     this.lastPlayError = null;
-    let playing = deck?.hand[pos];
+    const playing = deck?.hand[pos];
     if (!playing) {
       this.lastPlayError = "That card is no longer in your hand.";
       return false;
@@ -90,8 +95,8 @@ export default class Player extends Entity {
       playing.type;
     const selectedLocation =
       location ?? this.getValidPositions(positionType)[0];
-    if (playing.getEnergy() > this.energy) {
-      this.lastPlayError = `You need ${playing.getEnergy()} energy, but only have ${this.energy}.`;
+    if (playing.baseEnergy > this.energy) {
+      this.lastPlayError = `You need ${playing.baseEnergy} energy, but only have ${this.energy}.`;
       playing.target = originalTarget;
       return false;
     }
@@ -117,19 +122,13 @@ export default class Player extends Entity {
   }
 
   isLogicMove(move) {
-    return (
-      move != null &&
-      (move.type === "l" ||
-        move.type === "logic" ||
-        move.name === "If" ||
-        move.name === "While" ||
-        move.name === "Pointer")
-    );
+    return move != null && move.type === "l";
   }
 
   // Should return the list of places that one could put a card of the specified type
   // Valid types: statement, ritual, target
-  // Returns an object showing the type (target / statement / condition) of the element and the indexing required to change that element (for arrays, the index which it will occupy)
+  // Returns an object showing the type (target / statement / condition) of the element
+  // and the indexing required to change that element (for arrays, the index which it will occupy)
   getValidPositions(type, current = this.currentMove, indexset = []) {
     let positions = [];
     if (!Array.isArray(current)) {
@@ -179,14 +178,14 @@ export default class Player extends Entity {
     return positions;
   }
 
-  // Adding a card to a move
-  // "location" is an index set return from getValidPositions
+  // Inserting a card into a move "location"
+  // Also handles energy
   evaluateCard(card, location) {
     // Can't cast something that costs too much energy
-    if (card.getEnergy() > this.energy) {
+    if (card.baseEnergy > this.energy) {
       return false;
     }
-    //checks on the location
+    // Checks on the location
     if (
       location == null ||
       !["statement", "target", "condition"].includes(location.type) ||
@@ -196,18 +195,7 @@ export default class Player extends Entity {
       return false;
     }
 
-    const dictToInsert = {
-      name: card.name,
-      description: card.getDescription(),
-      type: card.type,
-      target: card.target,
-      // Keep targets as entity references, but don't share mutable effect data.
-      effects: structuredClone(card.effects),
-      condition: structuredClone(card.conditions),
-      block: card.block == null ? card.block : structuredClone(card.block),
-    };
-
-    // Walk through logic blocks without temporarily replacing currentMove.
+    // Walk through logic blocks without temporarily replacing currentMove
     let destination = this.currentMove;
     for (let i = 0; i < location.index.length - 1; i++) {
       const index = location.index[i];
@@ -231,13 +219,25 @@ export default class Player extends Entity {
       if (index < 0 || index > destination.length) {
         return false;
       }
+      const dictToInsert = {
+        name: card.name,
+        description: card.description,
+        type: card.type,
+        target: card.target,
+        // Keep targets as entity references, but don't share mutable effect data
+        effects: structuredClone(card.effects),
+        condition: structuredClone(card.conditions),
+        block: card.block == null ? card.block : structuredClone(card.block),
+      };
       destination.splice(index, 0, dictToInsert);
     } else if (location.type === "target") {
       if (
         destination[index] == null ||
         (!("target" in destination[index]) &&
-          !(this.isLogicMove(destination[index]) &&
-            destination[index].condition != null))
+          !(
+            this.isLogicMove(destination[index]) &&
+            destination[index].condition != null
+          ))
       ) {
         return false;
       }
@@ -261,10 +261,12 @@ export default class Player extends Entity {
       destination[index].condition = counter;
     }
 
-    this.energy -= card.getEnergy();
+    this.energy -= card.baseEnergy;
     return true;
   }
 
+  // Checks if some conditions (for a counter OR condition)
+  // are valid for a given target
   evaluateCondition(condition, target) {
     if (condition && typeof condition === "object") {
       const conditionTarget = condition.target ?? target;
@@ -278,45 +280,49 @@ export default class Player extends Entity {
       if (target == null) {
         return false;
       }
-      return target.power < 0;
+      return (target.statuses?.power ?? 0) < 0;
     }
     return false;
   }
 
+  // Turn a move into a sequence of actions to be evaluated
   useMove(selectedMove = this.currentMove) {
     // Iterate through all elements of the current move
     let steps_of_effects = [];
 
     for (let i = 0; i < selectedMove.length; i++) {
-      let move = selectedMove[i];
+      const move = selectedMove[i];
 
       // If the statement is a logic block, check condition
       if (
         this.isLogicMove(move) &&
         (move.name == "If" || move.name == "While")
       ) {
-        let condition = move.condition;
+        const condition = move.condition;
 
         if (condition != null) {
-          let condition_satisfied = this.evaluateCondition(
-            condition,
-            condition.target ?? move.target,
-          );
+          const conditionTarget = condition?.target ?? move.target;
+          const maxIterations = move.name === "While" ? 10 : 1;
 
-          if (condition_satisfied) {
-            let steps = this.useMove(move.block);
-
-            for (let j = 0; j < steps.length; j++) {
-              steps_of_effects.push(steps[j]);
+          for (
+            let iteration = 0;
+            iteration < maxIterations &&
+            this.evaluateCondition(condition, conditionTarget);
+            iteration += 1
+          ) {
+            const steps = this.useMove(move.block ?? []);
+            steps_of_effects.push(...steps);
+            if (move.name === "If") {
+              break;
             }
           }
         }
       } else {
-        let effects = move.effects;
-        let keys = Object.keys(effects);
+        const effects = move.effects ?? {};
+        const keys = Object.keys(effects);
         for (let j = 0; j < keys.length; j++) {
-          let key = keys[j];
-          let value = effects[key];
+          const key = keys[j];
+          const value = effects[key];
 
           if (key.startsWith("conditional")) {
             let condition_satisfied = this.evaluateCondition(
@@ -354,8 +360,9 @@ export default class Player extends Entity {
     return steps_of_effects;
   }
 
+  // Reset all turn-specific values
+  // Also take some actions which should happen at the start of each turn
   passTurn() {
-    this.previousMoves.push(this.currentMove);
     this.currentMove = [];
 
     this.block = 0;
@@ -364,7 +371,10 @@ export default class Player extends Entity {
     this.logicDeck.draw(this.startingLogicCount);
 
     this.cardDeck.discardHand();
-    this.cardDeck.draw(this.startingSpellCount + this.stageDrawBonus);
+    this.cardDeck.draw(
+      this.startingSpellCount + this.stageDrawBonus + this.extraDraws,
+    );
+    this.extraDraws = 0;
 
     this.energy = this.maxEnergy;
   }
@@ -378,7 +388,8 @@ export const ITEMLIST = {
     "Rubber Duck": { name: "Rubber Duck" },
     "Leaf Bookmark": {
       name: "Leaf Bookmark",
-      effect: "Draw 2 more cards from your card deck at the start of each stage.",
+      effect:
+        "Draw 2 more cards from your card deck at the start of each stage.",
     },
     "Sacred Mark": {
       name: "Sacred Mark",

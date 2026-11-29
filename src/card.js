@@ -26,9 +26,9 @@ export default class Card {
    * @param {number} energy - The card energy cost
    * @param {object} target - The target of the card
    * @param {object} customization - Customization options for the card (e.g., background color)
-   * @param {object} tags - Tags associated with the card
+   * @param {object} tags - Additional card metadata (attribute, set pool)
+   * @param {object} counters - Info relating to the card's use in a condition slot
    */
-  static nextCardID = 0;
   constructor(
     type,
     name,
@@ -66,64 +66,16 @@ export default class Card {
         this.customization[element] = styles;
       }
     }
-    this.id = ++Card.nextCardID;
     this.tags = tags;
   }
 
-  assignID() {
-    this.id = ++Card.nextCardID;
-  }
-
-  getDamage() {
-    let damage = this.effects["damage"];
-    if (this.effects["overcharged"]) {
-      damage *= 2;
-    }
-
-    return damage || null;
-  }
-
-  getHeal() {
-    let heal = this.effects["heal"] ?? this.effects["healing"];
-
-    return heal || null;
-  }
-
-  getEnergy() {
-    let energy = this.baseEnergy;
-    if (this.effects["overcharged"]) {
-      energy *= 2;
-    }
-
-    return energy;
-  }
-
-  getDescription() {
-    let polishedDescription = this.description;
-    polishedDescription = polishedDescription.replaceAll(
-      "{dmg}",
-      String(this.getDamage()),
-    );
-    polishedDescription = polishedDescription.replaceAll(
-      "{nrg}",
-      String(this.getEnergy()),
-    );
-    polishedDescription = polishedDescription.replaceAll(
-      "{heal}",
-      String(this.getHeal()),
-    );
-
-    return polishedDescription;
-  }
-
   getImage(side = "front_img") {
-    if (Object.keys(this.customization).includes(side))
+    if (Object.hasOwn(this.customization, side))
       return this.customization[side];
     return "./assets/missing.jpg";
   }
 }
 
-// Make sure you add all your card stuff to these lists!
 export const CARDLIST = {
   pick: (name) => {
     const card = structuredClone(CARDLIST.cards[name]);
@@ -134,8 +86,8 @@ export const CARDLIST = {
     Fireball: new Card(
       "s",
       "Fireball",
-      "Deal 500 damage FOR DEBUG PURPOSES.",
-      { burn: true, damage: 500 },
+      "Deal 5 damage.",
+      { burn: true, damage: 5 },
       1,
       "enemy",
       null,
@@ -227,12 +179,12 @@ export const CARDLIST = {
           "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
         },
       },
-      { attribute: "natural", unique: true, rewardStage: 2 },
+      { attribute: "natural", rewardStage: 2 },
     ),
     "Cure Wound": new Card(
       "s",
       "Cure Wound",
-      "Heal {heal} HP.",
+      "Heal 6 HP.",
       { healing: 6 },
       1,
       "self",
@@ -743,7 +695,7 @@ export const CARDLIST = {
       "s",
       "Love and Rage",
       "Heal 3. For each 1 HP healed this battle, deal 5 damage.",
-      { healSelf: 3, damagePerBattleHealing: 5 },
+      { heal: 3, damagePerBattleHealing: 5 },
       2,
       "enemy",
       null,
@@ -1008,7 +960,8 @@ export const CARDLIST = {
       "allEnemies",
       null,
       null,
-      { front_img: "./assets/themessanger.png",
+      {
+        front_img: "./assets/themessanger.png",
         name: {
           "bg-color": "linear-gradient(.90turn, #cbcbcb, #e1e193)",
           "text-color": "#000000",
@@ -1026,7 +979,7 @@ export const CARDLIST = {
           "text-color": "#000000",
         },
       },
-      { attribute: "light", unique: true, rewardStage: 2 },
+      { attribute: "light", rewardStage: 2 },
     ),
     "Demon's Conduit": new Card(
       "s",
@@ -1037,7 +990,8 @@ export const CARDLIST = {
       "enemy",
       null,
       null,
-      { front_img: "./assets/demonsconduit.png" , 
+      {
+        front_img: "./assets/demonsconduit.png",
         name: {
           "bg-color": "linear-gradient(.90turn, #c75fd5, #641515)",
           "text-color": "#000000",
@@ -1054,9 +1008,8 @@ export const CARDLIST = {
           "bg-color": "linear-gradient(.90turn, #c75fd5, #641515)",
           "text-color": "#000000",
         },
-
       },
-      { attribute: "dark", unique: true, rewardStage: 2 },
+      { attribute: "dark", rewardStage: 2 },
     ),
   },
 };
@@ -1137,40 +1090,6 @@ export const LOGICLIST = {
       [],
       {
         front_img: "./assets/while.png",
-        name: {
-          "bg-color": "linear-gradient(.90turn, #3dc0c9, #678bae)",
-          "text-color": "#000000",
-        },
-        type: {
-          "bg-color": "linear-gradient(.90turn, #a9ffad, #33fb5b)",
-          "text-color": "#000000",
-        },
-        description: {
-          "bg-color": "linear-gradient(.90turn, #3dc0c9, #678bae)",
-          "text-color": "#000000",
-        },
-        energy: {
-          "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
-          "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
-        },
-        block: {
-          "bg-color": "linear-gradient(.90turn, #3dc0c9, #678bae)",
-          "text-color": "#000000",
-        },
-      },
-      {},
-    ),
-    Pointer: new Card(
-      "l",
-      "Pointer",
-      "Pick a target",
-      {},
-      0,
-      null,
-      null,
-      [],
-      {
-        front_img: "./assets/pointer.png",
         name: {
           "bg-color": "linear-gradient(.90turn, #3dc0c9, #678bae)",
           "text-color": "#000000",

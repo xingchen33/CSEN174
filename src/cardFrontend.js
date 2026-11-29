@@ -1,5 +1,5 @@
-// The card markup used by the original card UI.  Keeping this in one place
-// makes cards rendered in the game use the same structure and CSS as cards
+// The card markup used by the card UI. Keeping this in one place makes
+// cards rendered in the game use the same structure and CSS as cards
 // rendered elsewhere in the project.
 
 function addClasses(element, ...classes) {
@@ -16,7 +16,6 @@ function cardItem(cardBase, name) {
 
 export function generateVisualCard(card) {
   const base = addClasses(document.createElement("div"), "card-base");
-  base.id = String(card.id);
 
   const contents = addClasses(
     document.createElement("div"),
@@ -60,8 +59,8 @@ export function generateVisualCard(card) {
     description.appendChild(counter);
     description.appendChild(document.createElement("br"));
   }
-  description.appendChild(document.createTextNode(card.getDescription()));
-  energy.textContent = card.getEnergy();
+  description.appendChild(document.createTextNode(card.description));
+  energy.textContent = card.baseEnergy;
   if (card.type === "l") {
     energy.hidden = true;
   }
@@ -72,12 +71,7 @@ export function generateVisualCard(card) {
     : typeLabel;
   image.src = card.getImage();
   const customization = card.customization ?? {};
-  for (const elementName of [
-    "name",
-    "type",
-    "description",
-    "energy",
-  ]) {
+  for (const elementName of ["name", "type", "description", "energy"]) {
     const element = cardItem(base, elementName);
     for (const [modification, value] of Object.entries(
       customization[elementName] ?? {},
@@ -88,19 +82,15 @@ export function generateVisualCard(card) {
     }
   }
 
-  // A hand card is playable.
-  base.classList.add("card-selectable");
-
-  base.addEventListener('mouseenter', ()=> {
-    let flipSound = new Audio('./assets/flip2.mp3')
-    flipSound.volume = Math.floor(Math.random() * 3)/10 + 0.5
+  base.addEventListener("mouseenter", () => {
+    let flipSound = new Audio("./assets/flip.mp3");
+    flipSound.volume = 0.5;
     flipSound.play();
-  })
+  });
 
   return base;
 }
 
 export function playCardVisual(cardElement) {
   cardElement.hidden = false;
-  cardElement.classList.add("card-selectable");
 }

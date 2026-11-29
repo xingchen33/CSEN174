@@ -10,6 +10,10 @@
   height: 50%;
 }
 
+.enemy-base[hidden] {
+  display: none;
+}
+
 .enemy-action {
   position: absolute;
   top: 0%;

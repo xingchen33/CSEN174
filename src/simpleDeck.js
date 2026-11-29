@@ -2,39 +2,33 @@ import { LOGICLIST } from "./card.js";
 
 const LOGIC_PRESETS = {
   empty: [],
-  all: [
-    LOGICLIST.pick("If"),
-    LOGICLIST.pick("While"),
-    LOGICLIST.pick("Pointer"),
+  basic: [
+    "If",
+    "While",
+    "While",
   ],
-  basic: [LOGICLIST.pick("If"),
-    LOGICLIST.pick("While"),
-    LOGICLIST.pick("Pointer")],
 };
 
 export default class SimpleDeck {
   /**
-   * @param {number} preset - Which of the deck presets to use
+   * @param {string} preset - Which of the logic deck presets to use
    */
   constructor(preset) {
-    this.preset = preset;
-
-    // It is POSSIBLE this is more structured cloning than needs to happen
     // "Top" of the deck is drawPile[0]
-    this.drawPile = LOGIC_PRESETS[preset].map((card) => {
-      const copy = structuredClone(card);
-      Object.setPrototypeOf(copy, Object.getPrototypeOf(card));
-      return copy;
-    });
+    this.drawPile = LOGIC_PRESETS[preset].map((name) =>
+      LOGICLIST.pick(name),
+    );
     this.hand = [];
   }
 
+  // Put your hand into the draw pile, then shuffle
   reshuffleAll() {
     this.drawPile = [...this.drawPile, ...this.hand];
     this.hand = [];
     this.shuffleDeck();
   }
 
+  // Shuffle JUST the cards that have yet to be drawn
   shuffleDeck() {
     // Source - https://stackoverflow.com/a/12646864
     // Posted by Laurens Holst, modified by community. See post 'Timeline' for change history
@@ -53,6 +47,10 @@ export default class SimpleDeck {
   }
 
   draw(n) {
+    if (!Number.isInteger(n) || n < 0) {
+      return;
+    }
+
     // Normal behavior
     if (n <= this.drawPile.length) {
       this.hand.push(...this.drawPile.slice(0, n));
@@ -65,8 +63,15 @@ export default class SimpleDeck {
     this.drawPile = [];
   }
 
+  // Discard back to the draw pile (do not shuffle!)
   discard(count, pos) {
-    if (count != pos.length) {
+    if (
+      !Number.isInteger(count) ||
+      count < 0 ||
+      !Array.isArray(pos) ||
+      count !== pos.length ||
+      new Set(pos).size !== pos.length
+    ) {
       console.log(`Cannot discard ${count} cards at positions: ${pos}`);
       return;
     }

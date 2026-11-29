@@ -23,14 +23,6 @@ test("entities cannot be healed past max health", () => {
   expect(gain).toBe(25);
 });
 
-test("boosting health increases health and maximum health", () => {
-  const defaultEnt = new Entity(100);
-  defaultEnt.boostHealth(35);
-
-  expect(defaultEnt.maxHealth).toBe(135);
-  expect(defaultEnt.health).toBe(defaultEnt.maxHealth);
-});
-
 test("entities with no health are dead", () => {
   const defaultEnt = new Entity(100);
   defaultEnt.damage(100);
@@ -39,7 +31,7 @@ test("entities with no health are dead", () => {
 });
 
 test("attribute advantage doubles post-defense damage", () => {
-  const natural = new Entity(100, "", {}, "natural");
+  const natural = new Entity(100, "", "natural");
   natural.statuses.defense = 2;
 
   natural.damage(5, "dark");
@@ -48,7 +40,7 @@ test("attribute advantage doubles post-defense damage", () => {
 });
 
 test("attribute disadvantage halves post-defense damage and rounds up", () => {
-  const dark = new Entity(100, "", {}, "dark");
+  const dark = new Entity(100, "", "dark");
   dark.statuses.defense = 2;
 
   dark.damage(5, "natural");
@@ -57,7 +49,7 @@ test("attribute disadvantage halves post-defense damage and rounds up", () => {
 });
 
 test("void has no attribute advantage", () => {
-  const light = new Entity(100, "", {}, "light");
+  const light = new Entity(100, "", "light");
 
   light.damage(5, "void");
 
@@ -65,7 +57,7 @@ test("void has no attribute advantage", () => {
 });
 
 test("block absorbs attribute-adjusted damage without changing its value", () => {
-  const natural = new Entity(100, "", {}, "natural");
+  const natural = new Entity(100, "", "natural");
   natural.block = 5;
 
   natural.damage(5, "dark");

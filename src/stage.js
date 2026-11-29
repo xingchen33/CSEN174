@@ -1,4 +1,13 @@
+/* A "Stage" is a level of the game.
+ * Each Stage has a new Player instance, and unique Enemies.
+ * If the player wins a stage, they get rewards. */
 export default class Stage {
+  /**
+   * @param {Player} player - The player object to use for this stage
+   * @param {Array[Enemy]} enemies - A list of enemy objects who will be fought
+   * @param {Object} rewards - An object which has cards and items to choose from
+   * @param {Object} rewards - An object which has cards and items to choose from
+   */
   constructor(player, enemies, rewards, rewardSetCount = 2) {
     this.player = player;
     this.enemies = enemies;
@@ -7,7 +16,6 @@ export default class Stage {
     this.rewardSelectionCount = 2;
 
     this.turnCount = 0;
-    this.turn = "player";
 
     this.stats = {
       damageDone: 0,
@@ -15,38 +23,42 @@ export default class Stage {
       cardsPlayed: 0,
       hpHealed: 0,
     };
+
     this.turnEvents = [];
+
     this.itemTriggers = {
       healedThisTurn: false,
       damagedThisTurn: false,
     };
   }
 
+  // Transforms a "string" target into a list of entities
+  // which could be the chosen target.
   getTargets(target) {
     if (target === "all") {
       return [this.player, ...this.enemies];
     }
+
     if (target === "allEnemies") {
       return this.enemies;
     }
+
     if (target === "self") {
       return [this.player];
     }
+
     return target && typeof target === "object" ? [target] : [];
   }
 
-  changeStatus(target, status, amount) {
-    if (!target || typeof amount !== "number") {
-      return;
-    }
-
-    target.buff(status, amount);
-    if (status === "power" || status === "defense") {
-      target[status] = (target[status] ?? 0) + amount;
-    }
-  }
-
-  dealDamage(target, amount, hits = 1, actionType = "s", attacker = this.player) {
+  // Actually deals the damage between the attacker and target
+  // taking into account ALL required context
+  dealDamage(
+    target,
+    amount,
+    hits = 1,
+    actionType = "s",
+    attacker = this.player,
+  ) {
     if (!target || typeof target.damage !== "function") {
       return;
     }
@@ -58,11 +70,7 @@ export default class Stage {
         damage += this.player.statuses.power ?? 0;
       }
       const bonus = this.player.spellDamageBonus;
-      if (
-        actionType === "s" &&
-        bonus &&
-        target !== this.player
-      ) {
+      if (actionType === "s" && bonus && target !== this.player) {
         damage += bonus.amount;
       }
       damage = Math.max(0, damage);
@@ -78,12 +86,14 @@ export default class Stage {
         this.player.items?.["Centipede Sacrifice"]
       ) {
         this.itemTriggers.damagedThisTurn = true;
-        this.changeStatus(this.player, "power", 2);
+        this.player.buff("power", 2);
       }
     }
+
     return totalDamage;
   }
 
+  // Actually heals the player for the right amount
   healTarget(target, amount) {
     if (!target || typeof target.heal !== "function") {
       return;
@@ -98,11 +108,12 @@ export default class Stage {
         this.player.items?.["Sacred Mark"]
       ) {
         this.itemTriggers.healedThisTurn = true;
-        this.enemies.forEach((enemy) => this.changeStatus(enemy, "power", -2));
+        this.enemies.forEach((enemy) => enemy.buff("power", -2));
       }
     }
   }
 
+  // Used by the Purification card
   removeNegativeStatuses(target, layers) {
     if (!target?.statuses) {
       return;
@@ -112,43 +123,51 @@ export default class Stage {
       if (typeof value === "number" && value < 0) {
         const nextValue = Math.min(0, value + layers);
         target.statuses[status] = nextValue;
-        if (status === "power" || status === "defense") {
-          target[status] = nextValue;
-        }
       }
     }
   }
 
+  // Takes in an action object from the "move" array and actually enacts it
   resolveAction(action) {
-    const {key, value, target} = action;
+    const { value, target } = action;
+    const key =
+      {
+        enemyPower: "power",
+        enemyDefense: "defense",
+        healSelf: "heal",
+      }[action.key] ?? action.key;
     const targets = this.getTargets(target);
 
     if (key === "damage") {
-      targets.forEach((entity) => this.dealDamage(entity, value, action.hits ?? 1, action.type));
+      targets.forEach((entity) =>
+        this.dealDamage(entity, value, action.hits ?? 1, action.type),
+      );
     } else if (key === "allEnemiesDamage") {
-      this.enemies.forEach((enemy) => this.dealDamage(enemy, value, 1, action.type));
+      this.enemies.forEach((enemy) =>
+        this.dealDamage(enemy, value, 1, action.type),
+      );
     } else if (key === "healing") {
       targets.forEach((entity) => this.healTarget(entity, value));
     } else if (key === "heal") {
-      this.healTarget(this.player, value);
-    } else if (key === "healSelf") {
       this.healTarget(this.player, value);
     } else if (key === "selfDamage") {
       this.dealDamage(this.player, value, 1, "r");
     } else if (key === "block") {
       this.player.block += value;
-    } else if (key === "enemyPower" || key === "power") {
-      targets.forEach((entity) => this.changeStatus(entity, "power", value));
-    } else if (key === "enemyDefense" || key === "defense") {
-      targets.forEach((entity) => this.changeStatus(entity, "defense", value));
+    } else if (key === "power") {
+      targets.forEach((entity) => entity.buff("power", value));
+    } else if (key === "defense") {
+      targets.forEach((entity) => entity.buff("defense", value));
     } else if (key === "enemyAttack") {
-      targets.forEach((entity) => this.changeStatus(entity, "attack", value));
+      targets.forEach((entity) => entity.buff("attack", value));
     } else if (key === "selfDefense") {
-      this.changeStatus(this.player, "defense", value);
+      this.player.buff("defense", value);
     } else if (key === "selfPower") {
-      this.changeStatus(this.player, "power", value);
+      this.player.buff("power", value);
     } else if (key === "allEnemiesDefense") {
-      this.enemies.forEach((enemy) => this.changeStatus(enemy, "defense", value));
+      this.getTargets("allEnemies").forEach((enemy) =>
+        enemy.buff("defense", value),
+      );
     } else if (key === "changeAttribute") {
       this.player.attribute = value;
     } else if (key === "removeNegativeBuffLayers") {
@@ -157,12 +176,20 @@ export default class Stage {
       this.player.extraDraws += value;
     } else if (key === "trash") {
       const count = Math.min(value, this.player.cardDeck.hand.length);
-      this.player.cardDeck.discard(count, Array.from({length: count}, (_, i) => i));
+      this.player.cardDeck.discard(
+        count,
+        Array.from({ length: count }, (_, i) => i),
+      );
     } else if (key === "damagePerBlock") {
-      const damage = Math.floor((this.player.block ?? 0) / value.every) * value.amount;
-      this.enemies.forEach((enemy) => this.dealDamage(enemy, damage, 1, action.type));
+      const damage =
+        Math.floor((this.player.block ?? 0) / value.every) * value.amount;
+      this.enemies.forEach((enemy) =>
+        this.dealDamage(enemy, damage, 1, action.type),
+      );
     } else if (key === "damagePerBattleHealing") {
-      targets.forEach((entity) => this.dealDamage(entity, this.stats.hpHealed * value, 1, action.type));
+      targets.forEach((entity) =>
+        this.dealDamage(entity, this.stats.hpHealed * value, 1, action.type),
+      );
     } else if (key === "spellDamageBonus") {
       this.player.spellDamageBonus = {
         amount: value,
@@ -174,8 +201,9 @@ export default class Stage {
     } else if (key === "onAttacked") {
       this.player.onAttackedEffects = value;
     } else if (key === "playFromTrash") {
-      const index = this.player.cardDeck.graveyard.findIndex((card) =>
-        card.tags?.attribute === value.attribute && card.type === value.type,
+      const index = this.player.cardDeck.graveyard.findIndex(
+        (card) =>
+          card.tags?.attribute === value.attribute && card.type === value.type,
       );
       if (index >= 0) {
         const card = this.player.cardDeck.graveyard.splice(index, 1)[0];
@@ -189,16 +217,22 @@ export default class Stage {
         const card = this.player.cardDeck.hand.splice(index, 1)[0];
         this.player.cardDeck.graveyard.push(card);
         this.player.cardsPlayed += 1;
-        const nestedActions = this.player.useMove([{
-          type: card.type,
-          effects: card.effects,
-          target,
-        }]);
-        nestedActions.forEach((nestedAction) => this.resolveAction(nestedAction));
+        const nestedActions = this.player.useMove([
+          {
+            type: card.type,
+            effects: card.effects,
+            target,
+          },
+        ]);
+        nestedActions.forEach((nestedAction) =>
+          this.resolveAction(nestedAction),
+        );
       }
     }
   }
 
+  // Stores the "important" parts of an entity
+  // so that they can be compared between turns
   snapshotEntity(entity) {
     return {
       health: entity.health,
@@ -209,15 +243,15 @@ export default class Stage {
   }
 
   snapshotEntities(entities = [this.player, ...this.enemies]) {
-    return new Map(entities.map((entity) => [entity, this.snapshotEntity(entity)]));
+    return new Map(
+      entities.map((entity) => [entity, this.snapshotEntity(entity)]),
+    );
   }
 
+  // Record into turnEvents what happened (and to whom),
+  // so that it can be shown to the user
   recordTurnChanges(before) {
-    const entities = new Set([
-      ...before.keys(),
-      this.player,
-      ...this.enemies,
-    ]);
+    const entities = new Set([...before.keys(), this.player, ...this.enemies]);
 
     for (const entity of entities) {
       const oldState = before.get(entity);
@@ -259,11 +293,13 @@ export default class Stage {
       }
 
       if (messages.length > 0) {
-        const existing = this.turnEvents.find((event) => event.entity === entity);
+        const existing = this.turnEvents.find(
+          (event) => event.entity === entity,
+        );
         if (existing) {
           existing.messages.push(...messages);
         } else {
-          this.turnEvents.push({entity, messages});
+          this.turnEvents.push({ entity, messages });
         }
       }
     }
@@ -284,31 +320,33 @@ export default class Stage {
     this.enemies = this.enemies.filter((enemy) => !enemy.isDead());
 
     if (this.enemies.length === 0) {
-      this.turn = "player";
       return "win";
     }
-    
-    
+
     const beforeEnemyActions = this.snapshotEntities();
-    this.turn = "enemy";
     this.enemies.forEach((enemy) => {
       const healthBeforeAttack = this.player.health;
       enemy.useMove(this.player, this.enemies);
-      this.stats.damageTaken += Math.max(0, healthBeforeAttack - this.player.health);
+      this.stats.damageTaken += Math.max(
+        0,
+        healthBeforeAttack - this.player.health,
+      );
       if (
         this.player.health < healthBeforeAttack &&
         !this.itemTriggers.damagedThisTurn &&
         this.player.items?.["Centipede Sacrifice"]
       ) {
         this.itemTriggers.damagedThisTurn = true;
-        this.changeStatus(this.player, "power", 2);
+        this.player.buff("power", 2);
       }
       if (this.player.onAttackedEffects) {
-        for (const [effect, amount] of Object.entries(this.player.onAttackedEffects)) {
+        for (const [effect, amount] of Object.entries(
+          this.player.onAttackedEffects,
+        )) {
           if (effect === "enemyPower") {
-            this.changeStatus(enemy, "power", amount);
+            enemy.buff("power", amount);
           } else if (effect === "power") {
-            this.changeStatus(this.player, "power", amount);
+            this.player.buff("power", amount);
           }
         }
       }
@@ -324,11 +362,8 @@ export default class Stage {
     this.player.nextTurnEnergy = 0;
     this.player.onAttackedEffects = null;
     this.player.spellDamageBonus = null;
-    this.player.extraDraws = 0;
     this.enemies.forEach((enemy) => enemy.passTurn());
     this.turnCount += 1;
-    this.turn = this.enemies[0];
     return "continue";
   }
-
 }

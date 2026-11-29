@@ -1,16 +1,16 @@
+const ATTRIBUTE_ADVANTAGES = {
+  dark: "natural",
+  natural: "light",
+  light: "dark",
+};
+
 export default class Entity {
-  constructor(
-    maxHealth,
-    image = "./assets/missing.jpg",
-    customization = {},
-    attribute = null,
-  ) {
+  constructor(maxHealth, image = "./assets/missing.jpg", attribute = null) {
     this.maxHealth = maxHealth;
     this.health = maxHealth;
     this.block = 0;
 
     this.image = image;
-    this.customization = customization;
     this.attribute = attribute;
 
     this.statuses = {};
@@ -33,15 +33,10 @@ export default class Entity {
       return 1;
     }
 
-    const advantage = {
-      dark: "natural",
-      natural: "light",
-      light: "dark",
-    };
-    if (advantage[attacker] === defender) {
+    if (ATTRIBUTE_ADVANTAGES[attacker] === defender) {
       return 2;
     }
-    if (advantage[defender] === attacker) {
+    if (ATTRIBUTE_ADVANTAGES[defender] === attacker) {
       return 0.5;
     }
     return 1;
@@ -49,10 +44,18 @@ export default class Entity {
 
   getAttributeAdjustedDamage(damage, attackerAttribute) {
     const multiplier = this.getAttributeMultiplier(attackerAttribute);
-    if (multiplier === 0.5) {
-      return Math.ceil(damage / 2);
-    }
-    return damage * multiplier;
+    return Math.ceil(damage * multiplier);
+  }
+
+  calculateDamageTaken(damage, attackerAttribute = "void") {
+    const postDefenseDamage = Math.max(
+      0,
+      damage - (this.statuses.defense ?? 0),
+    );
+    return this.getAttributeAdjustedDamage(
+      postDefenseDamage,
+      attackerAttribute,
+    );
   }
 
   damage(n, attr = "void") {
@@ -60,8 +63,7 @@ export default class Entity {
       return;
     }
 
-    n = Math.max(0, n - (this.statuses["defense"] ?? 0));
-    n = this.getAttributeAdjustedDamage(n, attr);
+    n = this.calculateDamageTaken(n, attr);
 
     // Block is temporary HP. It absorbs the final damage, but does not alter
     // the damage value before defense or attribute modifiers are applied.
@@ -74,20 +76,12 @@ export default class Entity {
     return old - this.health;
   }
 
-  boostHealth(n) {
-    this.maxHealth += n;
-    this.health += n;
-  }
-
   isDead() {
     return this.health <= 0;
   }
 
   buff(status, level) {
-    if (!this.statuses[status]) {
-      this.statuses[status] = 0;
-    }
-
+    this.statuses[status] ??= 0;
     this.statuses[status] += level;
   }
 }

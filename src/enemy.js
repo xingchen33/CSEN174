@@ -6,9 +6,9 @@ export default class Enemy extends Entity {
     moves,
     name,
     image = "./assets/missing.jpg",
-    customization = {},
+    attribute = null,
   ) {
-    super(maxHealth, image, customization, customization.attribute ?? null);
+    super(maxHealth, image, attribute);
 
     this.moves = moves;
     this.name = name;
@@ -17,7 +17,7 @@ export default class Enemy extends Entity {
     this.getNextMove();
   }
 
-  // Move selection with n exists for debug purposes
+  // Passing an index is useful for tests and debugging.
   getNextMove(n = -1) {
     if (this.isDead()) {
       this.nextMove = null;
@@ -37,57 +37,52 @@ export default class Enemy extends Entity {
 
   // Only gets damage for a single attack; multiple hits are handled elsewhere
   getAttackDamage() {
-    let move = this.nextMove;
-    if (move && move.damage) {
-      let base = move.damage;
-
-      base = Math.max(
+    const move = this.nextMove;
+    if (move?.damage != null) {
+      const base = move.damage;
+      return Math.max(
         0,
-        base + (this.statuses["power"] ?? 0) + (this.statuses["attack"] ?? 0),
+        base + (this.statuses.power ?? 0) + (this.statuses.attack ?? 0),
       );
-
-      return base;
     }
 
     return 0;
   }
 
   // Project the damage this enemy's current move will deal to a target.
-  getDamageBreakdownAgainst(target, includeBlock = true) {
+  // Used for showing things above entity's names
+  getDamageBreakdownAgainst(target) {
     if (!target || this.isDead() || !this.nextMove?.damage) {
       return [];
     }
 
     const damageByHit = [];
-    let remainingBlock = includeBlock
-      ? (target.block ?? 0)
-      : 0;
-    const defense = target.statuses?.defense ?? 0;
     const hits = this.nextMove.hits ?? 1;
+    const damage = target.calculateDamageTaken
+      ? target.calculateDamageTaken(this.getAttackDamage(), this.attribute)
+      : this.getAttackDamage();
 
     for (let i = 0; i < hits; i++) {
-      const damage = this.getAttackDamage();
-      const postDefenseDamage = Math.max(0, damage - defense);
-      const postAttributeDamage = target.getAttributeAdjustedDamage
-        ? target.getAttributeAdjustedDamage(postDefenseDamage, this.attribute)
-        : postDefenseDamage;
-      const blocked = Math.min(remainingBlock, postAttributeDamage);
-      remainingBlock -= blocked;
-      damageByHit.push(postAttributeDamage - blocked);
+      damageByHit.push(damage);
     }
 
     return damageByHit;
   }
 
-  useMove(player, enemies) {
+  // Actually use the selected move on the player.
+  useMove(player, enemies = []) {
     if (!this.nextMove || this.isDead()) {
       return;
     }
 
-    // Pick a non-random attack
-    // Stall time from this is negligable
-    while (this.nextMove.random) {
-      this.nextMove = this.moves[Math.floor(Math.random() * this.moves.length)];
+    // Replace a random placeholder with one of the enemy's real moves.
+    if (this.nextMove.random) {
+      const availableMoves = this.moves.filter((move) => !move.random);
+      if (availableMoves.length === 0) {
+        return;
+      }
+      this.nextMove =
+        availableMoves[Math.floor(Math.random() * availableMoves.length)];
     }
 
     const move = this.nextMove;
@@ -144,6 +139,7 @@ export default class Enemy extends Entity {
     }
   }
 
+  // Simple wrapper, but mimics Player functionality
   passTurn() {
     this.getNextMove();
   }
@@ -155,7 +151,6 @@ export const ENEMYLIST = {
     Object.setPrototypeOf(enemy, Enemy.prototype);
     return enemy;
   },
-  // Make sure you add all your enemies to this list!
   enemies: {
     Dummy: new Enemy(100, [{ damage: 20 }, { damage: 30 }], "Dummy"),
     Slime: new Enemy(
@@ -168,7 +163,7 @@ export const ENEMYLIST = {
       ],
       "Slime",
       "./assets/slime.png",
-      { attribute: "void" },
+      "void",
     ),
     Imp: new Enemy(
       20,
@@ -181,28 +176,21 @@ export const ENEMYLIST = {
       ],
       "Imp",
       "./assets/imp.png",
-      { attribute: "dark" },
+      "dark",
     ),
     Bell: new Enemy(
       35,
-      [
-        { damage: 6 },
-        { damage: 10 },
-        { heal: 8 },
-        { random: true },
-      ],
+      [{ damage: 6 }, { damage: 10 }, { heal: 8 }, { random: true }],
       "Bell",
       "./assets/bell.png",
-      { attribute: "light" },
+      "light",
     ),
     Raven: new Enemy(
       28,
-      [
-        { damage: 4 },
-      ],
+      [{ damage: 4 }],
       "Raven",
       "./assets/raven.png",
-      { attribute: "natural" },
+      "natural",
     ),
     Warlock: new Enemy(
       25,
@@ -216,18 +204,14 @@ export const ENEMYLIST = {
       ],
       "Warlock",
       "./assets/warlock.png",
-      { attribute: "dark" },
+      "dark",
     ),
     Etherbeast: new Enemy(
       55,
-      [
-        { block: 10 },
-        { damage: 10 },
-        { random: true },
-      ],
+      [{ block: 10 }, { damage: 10 }, { random: true }],
       "Ethereal Beast",
       "./assets/etherbeast.png",
-      { attribute: "natural" },
+      "natural",
     ),
     Experimentsubject: new Enemy(
       28,
@@ -240,7 +224,7 @@ export const ENEMYLIST = {
       ],
       "Experiment Subject",
       "./assets/experimentsubject.png",
-      { attribute: "light" },
+      "light",
     ),
   },
 };

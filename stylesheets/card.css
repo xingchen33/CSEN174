@@ -12,6 +12,8 @@
   height: var(--defaultCardHeight);
   max-height: var(--defaultCardMaxHeight);
   text-decoration: none;
+  display: inline-block;
+  transition: transform 0.3s ease;
 }
 
 .card-front-contents {
@@ -82,12 +84,7 @@
   font-size: 15cqi;
 }
 
-.card-selectable {
-  display: inline-block;
-  transition: transform 0.3s ease;
-}
-
-.card-selectable:hover {
+.card-base:hover {
   z-index: 9999;
   transform: translateY(-5%);
   outline: 0.3rem solid var(--defaultHoverColor);
