@@ -519,7 +519,7 @@ function renderEnemies(enemies) {
   const container = document.getElementById("enemies-container");
   const views = [];
 
-  enemies.forEach((enemy, index) => {
+  enemies.forEach((enemy) => {
     const enemyBase = renderCharacter(
       enemy,
       container,
@@ -527,10 +527,22 @@ function renderEnemies(enemies) {
       "enemy-image",
       enemy.name,
     );
-    enemyBase.style.right = `${12 + index * 24}%`;
+    const image = enemyBase.querySelector(".enemy-image");
+    const name = enemyBase.querySelector(".enemy-base-name");
+    enemyBase.insertBefore(name, image);
+
+    const vitals = document.createElement("div");
+    vitals.classList.add("enemy-vitals");
+    vitals.append(
+      enemyBase.querySelector(".health-bar-base"),
+      enemyBase.attributeIcon,
+      enemyBase.attributeTooltip,
+    );
+    enemyBase.appendChild(vitals);
+
     const action = document.createElement("p");
     action.classList.add("enemy-action");
-    enemyBase.appendChild(action);
+    enemyBase.prepend(action);
     enemyBase.actionLabel = action;
     updateEnemyAction(enemy, enemyBase);
     enemyBase.addEventListener("click", () => {

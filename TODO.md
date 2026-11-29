@@ -7,6 +7,8 @@
 ## Bugs
 - Debug fireball is still in the game
 - I think that attributes are not being taken into account with damage color?
+- What does "Action ends" mean?
+- power- and additional power- in the same turn
 ## Things for a grade
 - Refactor
 - Add tests

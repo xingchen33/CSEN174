@@ -1,13 +1,20 @@
 /* Used to display entities (players / enemies) */
 
 .enemy-base {
-  position: absolute;
+  position: relative;
+  bottom: 0;
   z-index: 2;
-  top: 28%;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
   display: flex;
-  justify-content: center;
-  aspect-ratio: 2/3;
-  height: 50%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  height: 100%;
 }
 
 .enemy-base[hidden] {
@@ -15,11 +22,9 @@
 }
 
 .enemy-action {
-  position: absolute;
-  top: 0%;
-  left: -25%;
+  position: static;
   margin: 0;
-  width: 150%;
+  width: 100%;
   color: white;
   font-size: clamp(0.7rem, 1.2vw, 1rem);
   font-weight: bold;
@@ -64,10 +69,61 @@
 }
 
 .enemy-image {
-  position: absolute;
+  position: static;
+  flex: 1 1 auto;
   display: block;
-  margin: auto;
-  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+.enemy-base .enemy-action,
+.enemy-base .entity-statuses,
+.enemy-base .entity-event-log {
+  left: 0;
+  width: 100%;
+}
+
+.enemy-vitals {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  width: min(15vw,100%);
+  max-width: 100%;
+  margin-top: 0.2rem;
+}
+
+.enemy-vitals .health-bar-base {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: 1 1 auto;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.enemy-vitals .entity-attribute-icon {
+  position: static;
+  flex: 0 0 auto;
+  width: min(1.25rem, 20%);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.enemy-vitals .entity-attribute-tooltip {
+  top: calc(100% + 0.2rem);
+  right: 0;
+  left: auto;
 }
 
 .enemy-base-name,
@@ -82,12 +138,11 @@
   text-shadow: 0 0.1rem 0.2rem black;
 }
 
-.enemy-base-name {
-  top: -20%;
-  font-size: 1.25rem;
-  font-weight: bold;
-}
-
 .enemy-base-health {
   top: 102%;
+}
+
+.enemy-base-name {
+  position: static;
+  width: 100%;
 }

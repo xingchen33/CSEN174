@@ -267,8 +267,17 @@
 }
 
 #enemies-container {
-  inset: 0 0 0 50%;
-  width: 50%;
+  top: 10%;
+  right: 0;
+  bottom: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 1rem;
+  box-sizing: border-box;
+  padding: 0 1rem;
+  width: 55%;
+  height: 50%;
 }
 
 #player-energy {
@@ -379,7 +388,7 @@
   box-shadow: 0 0.25rem 0.5rem #0008;
   border: 0.2rem solid #171717;
   border-radius: 0.6rem;
-  width: 30%;
+  width: 20%;
   height: 30%;
   padding: 1rem;
   background: rgba(255, 248, 221, 0.9);
