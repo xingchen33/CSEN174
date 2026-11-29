@@ -1,52 +1,49 @@
+/* Used to display the player in game */
+
 .player-base {
-    height: 50%;
-    aspect-ratio: 1/1;
-    position: absolute;
-    left: 8%;
-    top: 28%;
-    z-index: 1;
+  position: absolute;
+  z-index: 1;
+  top: 28%;
+  left: 8%;
+  aspect-ratio: 1/1;
+  height: 50%;
 }
 
 .player-image {
-    height: 100%;
-    display: block;
-    margin: auto;
-}
-
-.player-base-name,
-.player-base-health {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    margin: 0;
-    color: white;
-    text-align: center;
-    text-shadow: 0 0.1rem 0.2rem black;
-    z-index: 1;
+  display: block;
+  margin: auto;
+  height: 100%;
 }
 
 .player-base-name {
-    top: -20%;
-    font-size: 1.25rem;
-    font-weight: bold;
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  margin: 0;
+  width: 100%;
+  color: white;
+  text-align: center;
+  text-shadow: 0 0.1rem 0.2rem black;
 }
 
-.player-base-health {
-    top: 112%;
+.player-base-name {
+  top: -20%;
+  font-size: 1.25rem;
+  font-weight: bold;
 }
 
 .player-base .entity-statuses {
-    position: absolute;
-    top: 114%;
-    left: 0;
-    width: 100%;
+  position: absolute;
+  top: 114%;
+  left: 0;
+  width: 100%;
 }
 
 .player-base .health-bar-base {
-    top: 100%;
+  top: 100%;
 }
 
 .player-base.targetable {
-    cursor: crosshair;
-    filter: drop-shadow(0 0 0.75rem #f5dd9a);
+  filter: drop-shadow(0 0 0.75rem #f5dd9a);
+  cursor: crosshair;
 }

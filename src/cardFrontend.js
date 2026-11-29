@@ -11,14 +11,7 @@ function cardItem(cardBase, name) {
   if (name === "base") return cardBase;
   if (name === "contents")
     return cardBase.querySelector(".card-front-contents");
-  if (name === "block") return cardBase.querySelector(".card-block-base");
   return cardBase.querySelector(`.card-${name}`);
-}
-
-function assetPath(path) {
-  // Card data historically used paths relative to the old HTML location.
-  // The Vite pages are served from the project root.
-  return path?.startsWith("../") ? path.replace("../", "./") : path;
 }
 
 export function generateVisualCard(card) {
@@ -55,19 +48,8 @@ export function generateVisualCard(card) {
     "card-energy",
     "card-item",
   );
-  const back = addClasses(
-    document.createElement("img"),
-    "card-back",
-    "card-item",
-  );
-  const block = addClasses(
-    document.createElement("div"),
-    "card-block-base",
-    "card-item",
-  );
-
   contents.append(name, image, type, description, energy);
-  base.append(contents, back, block);
+  base.append(contents);
 
   name.textContent = card.name;
   description.replaceChildren();
@@ -81,25 +63,20 @@ export function generateVisualCard(card) {
   description.appendChild(document.createTextNode(card.getDescription()));
   energy.textContent = card.getEnergy();
   if (card.type === "l") {
-    energy.classList.add("hidden");
+    energy.hidden = true;
   }
   const typeLabel =
     { r: "Ritual", s: "Spell", l: "Logic" }[card.type] ?? card.type;
   type.textContent = card.tags?.attribute
     ? `${typeLabel}, ${card.tags.attribute}`
     : typeLabel;
-  image.src = assetPath(card.getImage());
-  back.src = assetPath(
-    card.customization?.back_img ?? "./assets/card_back.jpg",
-  );
-
+  image.src = card.getImage();
   const customization = card.customization ?? {};
   for (const elementName of [
     "name",
     "type",
     "description",
     "energy",
-    "block",
   ]) {
     const element = cardItem(base, elementName);
     for (const [modification, value] of Object.entries(
@@ -111,9 +88,8 @@ export function generateVisualCard(card) {
     }
   }
 
-  // A hand card is playable; draw piles use the same card with its back shown.
+  // A hand card is playable.
   base.classList.add("card-selectable");
-  block.classList.add("hidden");
 
   base.addEventListener('mouseenter', ()=> {
     let flipSound = new Audio('./assets/flip2.mp3')
@@ -124,12 +100,7 @@ export function generateVisualCard(card) {
   return base;
 }
 
-export function drawCardVisual(cardElement) {
-  cardElement.classList.remove("card-selectable", "hidden");
-  cardElement.classList.add("scaled-down", "flipped");
-}
-
 export function playCardVisual(cardElement) {
-  cardElement.classList.remove("scaled-down", "flipped", "hidden");
+  cardElement.hidden = false;
   cardElement.classList.add("card-selectable");
 }

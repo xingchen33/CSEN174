@@ -1,0 +1,89 @@
+/* Used to display entities (players / enemies) */
+
+.enemy-base {
+  position: absolute;
+  z-index: 2;
+  top: 28%;
+  display: flex;
+  justify-content: center;
+  aspect-ratio: 2/3;
+  height: 50%;
+}
+
+.enemy-action {
+  position: absolute;
+  top: 0%;
+  left: -25%;
+  margin: 0;
+  width: 150%;
+  color: white;
+  font-size: clamp(0.7rem, 1.2vw, 1rem);
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 0 0.1rem 0.2rem black;
+  white-space: nowrap;
+}
+
+.enemy-damage-debuffed {
+  color: #ff5c5c;
+}
+
+.enemy-damage-buffed {
+  color: #6cff8a;
+}
+
+.entity-statuses {
+  position: absolute;
+  z-index: 1;
+  top: 118%;
+  left: -25%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 150%;
+  color: white;
+  font-size: clamp(0.65rem, 1vw, 0.9rem);
+  font-weight: bold;
+  text-shadow: 0 0.1rem 0.2rem black;
+}
+
+.entity-status {
+  border-radius: 0.2rem;
+  padding: 0.1rem 0.3rem;
+  background: rgba(23, 23, 23, 0.75);
+}
+
+.enemy-base.targetable {
+  filter: drop-shadow(0 0 0.75rem #f5dd9a);
+  cursor: crosshair;
+}
+
+.enemy-image {
+  position: absolute;
+  display: block;
+  margin: auto;
+  height: 100%;
+}
+
+.enemy-base-name,
+.enemy-base-health {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  margin: 0;
+  width: 100%;
+  color: white;
+  text-align: center;
+  text-shadow: 0 0.1rem 0.2rem black;
+}
+
+.enemy-base-name {
+  top: -20%;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.enemy-base-health {
+  top: 102%;
+}

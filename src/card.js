@@ -15,10 +15,6 @@ export const DEFAULT_CARD_CUSTOMIZATION = {
     "bg-color": "linear-gradient(.25turn, #af1a8a, #fc036f)",
     "text-color": "linear-gradient(.25turn, #760505, #0c0235)",
   },
-  block: {
-    "bg-color": "linear-gradient(.90turn, #de7e35, #dec535)",
-    "text-color": "#000000",
-  },
 };
 
 export default class Card {
@@ -123,7 +119,7 @@ export default class Card {
   getImage(side = "front_img") {
     if (Object.keys(this.customization).includes(side))
       return this.customization[side];
-    return "../assets/missing.jpg";
+    return "./assets/missing.jpg";
   }
 }
 

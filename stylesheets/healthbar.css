@@ -1,81 +1,91 @@
+/* Styles the healthbar for all entities */
+
 :root {
-    --healthBarWidth: 80%;
-    --healthBarColor: #35bd55;
+  --healthBarWidth: 80%;
+  --healthBarColor: #35bd55;
+}
+
+.lowHealth {
+  animation: healthFlash 2s alternate infinite;
+}
+
+@keyframes healthFlash {
+  30% {
+    background-color: var(--healthBarColor);
+  }
+  50% {
+    background-color: rgb(243, 135, 135);
+  }
+  70% {
+    background-color: var(--healthBarColor);
+  }
 }
 
 .health-bar-base {
-    position: absolute;
-    left: 10%;
-    top: 100%;
-    width: var(--healthBarWidth);
-    height: 1.25rem;
-    overflow: hidden;
-    border: 0.15rem solid #171717;
-    border-radius: 0.4rem;
-    background: #6d1d2a;
-    box-sizing: border-box;
-    z-index: 2;
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 10%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 0.15rem solid #171717;
+  border-radius: 0.4rem;
+  width: var(--healthBarWidth);
+  height: 1.25rem;
+  background: #6d1d2a;
 }
 
 .health-bar-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    background: var(--healthBarColor);
-    transition: width 0.2s ease;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: width 0.2s ease;
+  height: 100%;
+  background: var(--healthBarColor);
 }
 
 .health-bar-label {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 100%;
-    text-align: center;
-    color: white;
-    font-size: 0.85rem;
-    line-height: 1.05rem;
-    text-shadow: 0 0.08rem 0.12rem black;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  color: white;
+  font-size: 0.85rem;
+  line-height: 1.05rem;
+  text-align: center;
+  text-shadow: 0 0.08rem 0.12rem black;
 }
 
 .entity-attribute-icon {
-    position: absolute;
-    top: 100%;
-    left: calc(10% + var(--healthBarWidth) + 0.35rem);
-    z-index: 2;
-    width: 1.25rem;
-    height: 1.25rem;
-    object-fit: contain;
-    filter: drop-shadow(0 0.08rem 0.12rem black);
-}
-
-.entity-attribute-icon[hidden] {
-    display: none;
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: calc(10% + var(--healthBarWidth) + 0.35rem);
+  width: 1.25rem;
+  height: 1.25rem;
+  filter: drop-shadow(0 0.08rem 0.12rem black);
+  object-fit: contain;
 }
 
 .entity-attribute-tooltip {
-    position: absolute;
-    top: calc(100% + 1.8rem);
-    left: calc(10% + var(--healthBarWidth) + 0.35rem);
-    z-index: 10001;
-    display: none;
-    padding: 0.25rem 0.45rem;
-    border: 0.1rem solid #171717;
-    border-radius: 0.25rem;
-    background: #fff8dd;
-    color: #171717;
-    font-size: 0.75rem;
-    font-weight: bold;
-    white-space: nowrap;
-    box-shadow: 0 0.15rem 0.3rem #0008;
-}
-
-.entity-attribute-tooltip[hidden] {
-    display: none;
+  position: absolute;
+  z-index: 10001;
+  top: calc(100% + 1.8rem);
+  left: calc(10% + var(--healthBarWidth) + 0.35rem);
+  display: none;
+  box-shadow: 0 0.15rem 0.3rem #0008;
+  border: 0.1rem solid #171717;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.45rem;
+  background: #fff8dd;
+  color: #171717;
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
 }
 
 .entity-attribute-icon:hover + .entity-attribute-tooltip,
 .entity-attribute-icon:focus + .entity-attribute-tooltip {
-    display: block;
+  display: block;
 }

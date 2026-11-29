@@ -353,7 +353,7 @@ function renderCharacter(character, container, baseClass, imageClass, label) {
     return;
   }
 
-  const characterBase = document.createElement("article");
+  const characterBase = document.createElement("div");
   characterBase.classList.add(baseClass);
 
   const image = document.createElement("img");
@@ -531,7 +531,7 @@ function updateStatusDisplay(character, characterBase) {
 
   display.replaceChildren();
   const statuses = Object.entries(character.statuses ?? {});
-  display.classList.toggle("hidden", statuses.length === 0);
+  display.hidden = statuses.length === 0;
 
   statuses.forEach(([status, value]) => {
     const statusElement = document.createElement("span");
@@ -683,7 +683,6 @@ window.refreshHealthBars = () => {
   updateHealthBar(stage.player, playerView);
   enemyViews.forEach(({ character, element }) => {
     element.hidden = character.isDead();
-    element.classList.toggle("hidden", character.isDead());
     updateHealthBar(character, element);
   });
 };
@@ -972,7 +971,6 @@ if (endTurnButton) {
 
     enemyViews.forEach(({ character, element }) => {
       element.hidden = character.isDead();
-      element.classList.toggle("hidden", character.isDead());
       updateEnemyAction(character, element);
     });
 
