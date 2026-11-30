@@ -240,7 +240,8 @@
   align-items: center;
   gap: 0.1rem;
   width: 200%;
-  color: white;
+  color: #ff5c5c;
+  font-size: 1.5em;
   font-weight: bold;
   text-shadow: 0 0.1rem 0.2rem black;
   pointer-events: none;
@@ -256,7 +257,7 @@
     transform: translateY(0);
   }
   to {
-    opacity: 0;
+    opacity: 0.3;
     transform: translateY(-1.5rem);
   }
 }
@@ -300,15 +301,16 @@
 
 #end-turn-button {
   position: absolute;
-  z-index: 1;
-  bottom: 20%;
-  right: 5%;
+  z-index: 12;
+  bottom: 15%;
+  right: 51%;
   transition-duration: 100ms;
   border: 0.15rem solid #171717;
   border-radius: 0.4rem;
-  aspect-ratio: 5/2;
-  width: 10%;
-  padding: 0.6rem 1rem;
+  box-sizing: border-box;
+  aspect-ratio: 3/4;
+  width: 5%;
+  padding: 0.3rem;
   background: #493f75;
   color: white;
   font-size: 1rem;
@@ -553,7 +555,11 @@
 }
 
 #action-card-draw-pile {
-  left: 85%;
+  left: 44%;
+}
+
+#action-card-draw-pile:hover {
+  z-index: 13 !important;
 }
 
 .hand-title {

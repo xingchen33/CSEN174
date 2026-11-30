@@ -91,6 +91,8 @@
 
 .enemy-base .entity-event-log {
   top: -2rem;
+  color: #ff5c5c;
+  font-size: 1.5em;
 }
 
 .enemy-vitals {

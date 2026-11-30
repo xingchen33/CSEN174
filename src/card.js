@@ -1083,7 +1083,7 @@ export const LOGICLIST = {
     While: new Card(
       "l",
       "While",
-      "Execute actions at no additional cost while a condition is met. Don't go infinite!",
+      "Execute an action twice at no additional cost while a condition is met.",
       {},
       0,
       null,

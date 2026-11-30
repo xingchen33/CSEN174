@@ -225,6 +225,7 @@ export default class Player extends Entity {
         name: card.name,
         description: card.description,
         type: card.type,
+        attribute: card.tags?.attribute ?? null,
         target: card.target,
         // Keep targets as entity references, but don't share mutable effect data
         effects: structuredClone(card.effects),
@@ -329,7 +330,7 @@ export default class Player extends Entity {
 
         if (condition != null) {
           const conditionTarget = condition?.target ?? move.target;
-          const maxIterations = move.name === "While" ? 10 : 1;
+          const maxIterations = move.name === "While" ? 2 : 1;
 
           for (
             let iteration = 0;
@@ -372,6 +373,7 @@ export default class Player extends Entity {
                 value: value.amount,
                 target: move.target,
                 type: move.type,
+                attribute: move.attribute,
               });
             }
           } else if (key != "condition" && key != "duration") {
@@ -382,6 +384,7 @@ export default class Player extends Entity {
               hits: effects.hits,
               duration: effects.duration,
               condition: effects.condition,
+              attribute: move.attribute,
               type: move.type,
             });
           }

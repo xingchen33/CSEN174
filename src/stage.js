@@ -58,6 +58,7 @@ export default class Stage {
     hits = 1,
     actionType = "s",
     attacker = this.player,
+    attackerAttribute = attacker?.attribute,
   ) {
     if (!target || typeof target.damage !== "function") {
       return;
@@ -79,7 +80,7 @@ export default class Stage {
       }
       damage = Math.max(0, damage);
 
-      const dealt = target.damage(damage, attacker?.attribute) ?? 0;
+      const dealt = target.damage(damage, attackerAttribute) ?? 0;
       totalDamage += dealt;
       this.stats.damageDone += target === this.player ? 0 : dealt;
       this.stats.damageTaken += target === this.player ? dealt : 0;
@@ -144,11 +145,25 @@ export default class Stage {
 
     if (key === "damage") {
       targets.forEach((entity) =>
-        this.dealDamage(entity, value, action.hits ?? 1, action.type),
+        this.dealDamage(
+          entity,
+          value,
+          action.hits ?? 1,
+          action.type,
+          this.player,
+          action.attribute ?? this.player.attribute,
+        ),
       );
     } else if (key === "allEnemiesDamage") {
       this.enemies.forEach((enemy) =>
-        this.dealDamage(enemy, value, 1, action.type),
+        this.dealDamage(
+          enemy,
+          value,
+          1,
+          action.type,
+          this.player,
+          action.attribute ?? this.player.attribute,
+        ),
       );
     } else if (key === "healing") {
       targets.forEach((entity) => this.healTarget(entity, value));
@@ -185,11 +200,25 @@ export default class Stage {
       const damage =
         Math.floor((this.player.block ?? 0) / value.every) * value.amount;
       this.enemies.forEach((enemy) =>
-        this.dealDamage(enemy, damage, 1, action.type),
+        this.dealDamage(
+          enemy,
+          damage,
+          1,
+          action.type,
+          this.player,
+          action.attribute ?? this.player.attribute,
+        ),
       );
     } else if (key === "damagePerBattleHealing") {
       targets.forEach((entity) =>
-        this.dealDamage(entity, this.stats.hpHealed * value, 1, action.type),
+        this.dealDamage(
+          entity,
+          this.stats.hpHealed * value,
+          1,
+          action.type,
+          this.player,
+          action.attribute ?? this.player.attribute,
+        ),
       );
     } else if (key === "spellDamageBonus") {
       this.player.spellDamageBonus = {
@@ -223,6 +252,7 @@ export default class Stage {
             type: card.type,
             effects: card.effects,
             target,
+            attribute: card.tags?.attribute ?? null,
           },
         ]);
         nestedActions.forEach((nestedAction) =>

@@ -55,3 +55,20 @@ test("Holy Water only boosts spells against enemies with negative power", () => 
   expect(negativePowerEnemy.health).toBe(90);
   expect(normalEnemy.health).toBe(95);
 });
+
+test("player damage uses the card attribute", () => {
+  const player = createPlayer();
+  player.attribute = "dark";
+  const enemy = new Enemy(100, [], "Light Enemy", "./assets/missing.jpg", "light");
+  const stage = new Stage(player, [enemy], []);
+
+  stage.resolveAction({
+    key: "damage",
+    value: 5,
+    target: enemy,
+    type: "s",
+    attribute: "natural",
+  });
+
+  expect(enemy.health).toBe(90);
+});
