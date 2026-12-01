@@ -9,6 +9,17 @@ function createPlayer() {
   return new Player(100, 5, new CardDeck("basic"), new SimpleDeck("basic"));
 }
 
+function createEmptyPlayer(maxHealth = 100) {
+  return new Player(
+    maxHealth,
+    5,
+    new CardDeck("empty"),
+    new SimpleDeck("empty"),
+    0,
+    0,
+  );
+}
+
 test("initializing the stage works", () => {
   const player = createPlayer();
   const enemy = new Enemy(100, [{ damage: 20 }, { damage: 30 }], "Dummy");
@@ -71,4 +82,93 @@ test("player damage uses the card attribute", () => {
   });
 
   expect(enemy.health).toBe(90);
+});
+
+test("a stage resolves the player card, enemy attack, and turn reset", () => {
+  const player = createEmptyPlayer();
+  const enemy = new Enemy(100, [{ damage: 4 }], "Dummy");
+  const stage = new Stage(player, [enemy], []);
+  const golemStrike = CARDLIST.pick("Golem Strike");
+
+  player.cardDeck.hand = [golemStrike];
+  const location = player.getValidPositions("statement")[0];
+  expect(player.playCard(0, enemy, location)).toBe(true);
+
+  expect(stage.passTurn()).toBe("continue");
+  expect(enemy.health).toBe(95);
+  expect(player.health).toBe(100);
+  expect(player.block).toBe(0);
+  expect(stage.stats.damageDone).toBe(5);
+  expect(stage.stats.damageTaken).toBe(0);
+  expect(stage.turnCount).toBe(1);
+});
+
+test("a stage returns loss when an enemy kills the player", () => {
+  const player = createEmptyPlayer(4);
+  const enemy = new Enemy(100, [{ damage: 5 }], "Dummy");
+  const stage = new Stage(player, [enemy], []);
+
+  expect(stage.passTurn()).toBe("loss");
+  expect(player.isDead()).toBe(true);
+  expect(stage.stats.damageTaken).toBe(4);
+});
+
+test("attack counters trigger before the enemy attacks", () => {
+  const player = createEmptyPlayer();
+  const enemy = new Enemy(100, [{ damage: 4 }], "Dummy");
+  const stage = new Stage(player, [enemy], []);
+
+  player.currentMove = [
+    {
+      name: "If",
+      type: "l",
+      condition: { trigger: "attack", target: enemy },
+      block: [{ type: "r", effects: { power: 1 }, target: "self" }],
+    },
+  ];
+
+  expect(stage.passTurn()).toBe("continue");
+  expect(player.statuses.power).toBe(1);
+});
+
+test("action-end conditions trigger after the enemy turn", () => {
+  const player = createEmptyPlayer();
+  const enemy = new Enemy(100, [{ damage: 4 }], "Dummy");
+  const stage = new Stage(player, [enemy], []);
+
+  player.currentMove = [
+    {
+      name: "If",
+      type: "l",
+      condition: { trigger: "action ends" },
+      block: [{ type: "r", effects: { power: 1 }, target: "self" }],
+    },
+  ];
+
+  expect(stage.passTurn()).toBe("continue");
+  expect(player.statuses.power).toBe(1);
+  expect(player.health).toBe(96);
+});
+
+test("attribute-change conditions trigger on the following turn", () => {
+  const player = createEmptyPlayer();
+  const enemy = new Enemy(100, [], "Dummy");
+  const stage = new Stage(player, [enemy], []);
+
+  player.currentMove = [
+    { type: "r", effects: { changeAttribute: "dark" }, target: "self" },
+  ];
+  expect(stage.passTurn()).toBe("continue");
+  expect(player.attribute).toBe("dark");
+
+  player.currentMove = [
+    {
+      name: "If",
+      type: "l",
+      condition: { trigger: "attribute changed" },
+      block: [{ type: "r", effects: { power: 1 }, target: "self" }],
+    },
+  ];
+  expect(stage.passTurn()).toBe("continue");
+  expect(player.statuses.power).toBe(1);
 });

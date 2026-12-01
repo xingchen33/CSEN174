@@ -37,7 +37,7 @@ test("discarding decreases hand size and increases graveyard size", () => {
   expect(deck.graveyard.length).toBe(2);
 });
 
-test("drawing from a deck which doesn't have enough cards works okay", () => {
+test("drawing from a card deck with enough cards works", () => {
   const deck = new CardDeck("empty");
   deck.draw(3);
 
