@@ -104,8 +104,9 @@ test("attack conditions use the already-selected random enemy move", () => {
   const player = new Player(100, 5, card_deck, logic_deck);
   const enemy = ENEMYLIST.pick("Bell");
   enemy.getNextMove(3);
+  console.log(enemy.nextMove);
 
-  const expected = enemy.nextMove?.damage > 0;
+  const expected = enemy.moves[enemy.nextMove?.randomMoveIndex].damage > 0;
   expect(
     player.evaluateCondition({ trigger: "attack" }, enemy),
   ).toBe(expected);
@@ -122,8 +123,4 @@ test('useMove works as expected for for statement cards', () => {
   player.currentMove = [{effects: statement_card.effects, target: enemy}];
   const actions = player.useMove();
   expect(actions).toEqual(expect.arrayContaining([expect.objectContaining({key: "enemyPower",value: 1,}),expect.objectContaining({key: "enemyDefense", value: -3})]));
-
-
-
-
 });
