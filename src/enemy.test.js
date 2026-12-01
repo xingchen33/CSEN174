@@ -1,4 +1,4 @@
-import { ENEMYLIST } from "./enemy.js";
+import Enemy, { ENEMYLIST } from "./enemy.js";
 
 test("damaging/healing works as expected", () => {
   const enemy = ENEMYLIST.pick("Dummy");
@@ -35,6 +35,22 @@ test("attack damage takes status into account", () => {
   enemy.getNextMove(0);
   enemy.buff("power", 5);
   expect(enemy.getAttackDamage()).toBe(25);
+});
+
+test("random actions are selected before the enemy turn", () => {
+  const enemy = new Enemy(
+    100,
+    [{ random: true }, { damage: 4 }, { heal: 8 }],
+    "Random Enemy",
+  );
+
+  enemy.getNextMove(0);
+
+  expect(enemy.nextMove.random).toBe(true);
+  expect(Number.isInteger(enemy.nextMove.randomMoveIndex)).toBe(true);
+  expect([{ damage: 4 }, { heal: 8 }]).toContainEqual(
+    enemy.getResolvedNextMove(),
+  );
 });
 
 test("Slime has its configured health, attribute, and actions", () => {

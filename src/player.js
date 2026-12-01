@@ -291,12 +291,9 @@ export default class Player extends Entity {
         condition.trigger === "attack" ||
         condition.trigger === "have attacked"
       ) {
-        const nextMove = conditionTarget?.nextMove;
-        return (
-          nextMove?.damage > 0 ||
-          (nextMove?.random &&
-            conditionTarget.moves?.some((move) => move.damage > 0))
-        );
+        const nextMove =
+          conditionTarget?.getResolvedNextMove?.() ?? conditionTarget?.nextMove;
+        return nextMove?.damage > 0;
       }
       if (condition.trigger === "gains power-") {
         return (conditionTarget?.statuses?.power ?? 0) < 0;

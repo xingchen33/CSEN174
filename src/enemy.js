@@ -25,19 +25,53 @@ export default class Enemy extends Entity {
     }
 
     // Moves happen in order and wrap around
+    let move;
     if (n < 0) {
-      this.nextMove = this.moves[this.nextMoveIndex];
+      move = this.moves[this.nextMoveIndex];
       this.nextMoveIndex++;
       this.nextMoveIndex %= this.moves.length;
+    } else {
+      move = this.moves[n];
+    }
+
+    if (move?.random) {
+      const availableMoveIndexes = this.moves.reduce(
+        (indexes, candidate, index) => {
+          if (!candidate.random) {
+            indexes.push(index);
+          }
+          return indexes;
+        },
+        [],
+      );
+      const randomMoveIndex =
+        availableMoveIndexes.length > 0
+          ? availableMoveIndexes[
+              Math.floor(Math.random() * availableMoveIndexes.length)
+            ]
+          : null;
+
+      // Keep the random placeholder visible to the UI, but remember the
+      // concrete move that counters and execution should use.
+      this.nextMove = { ...move, randomMoveIndex };
       return;
     }
 
-    this.nextMove = this.moves[n];
+    this.nextMove = move;
+  }
+
+  getResolvedNextMove() {
+    if (!this.nextMove?.random) {
+      return this.nextMove;
+    }
+
+    const index = this.nextMove.randomMoveIndex;
+    return Number.isInteger(index) ? this.moves[index] : null;
   }
 
   // Only gets damage for a single attack; multiple hits are handled elsewhere
   getAttackDamage() {
-    const move = this.nextMove;
+    const move = this.getResolvedNextMove();
     if (move?.damage != null) {
       const base = move.damage;
       return Math.max(
@@ -52,12 +86,13 @@ export default class Enemy extends Entity {
   // Project the damage this enemy's current move will deal to a target.
   // Used for showing things above entity's names
   getDamageBreakdownAgainst(target) {
-    if (!target || this.isDead() || !this.nextMove?.damage) {
+    const move = this.getResolvedNextMove();
+    if (!target || this.isDead() || !move?.damage) {
       return [];
     }
 
     const damageByHit = [];
-    const hits = this.nextMove.hits ?? 1;
+    const hits = move.hits ?? 1;
     const damage = target.calculateDamageTaken
       ? target.calculateDamageTaken(this.getAttackDamage(), this.attribute)
       : this.getAttackDamage();
@@ -75,17 +110,10 @@ export default class Enemy extends Entity {
       return;
     }
 
-    // Replace a random placeholder with one of the enemy's real moves.
-    if (this.nextMove.random) {
-      const availableMoves = this.moves.filter((move) => !move.random);
-      if (availableMoves.length === 0) {
-        return;
-      }
-      this.nextMove =
-        availableMoves[Math.floor(Math.random() * availableMoves.length)];
+    const move = this.getResolvedNextMove();
+    if (!move) {
+      return;
     }
-
-    const move = this.nextMove;
 
     const hits = move.hits ?? 1;
     for (let i = 0; i < hits; i++) {

@@ -98,6 +98,19 @@ test('useMove works as expected for conditionals', () => {
   
 });
 
+test("attack conditions use the already-selected random enemy move", () => {
+  const card_deck = new CardDeck("basic");
+  const logic_deck = new SimpleDeck("basic");
+  const player = new Player(100, 5, card_deck, logic_deck);
+  const enemy = ENEMYLIST.pick("Bell");
+  enemy.getNextMove(3);
+
+  const expected = enemy.nextMove?.damage > 0;
+  expect(
+    player.evaluateCondition({ trigger: "attack" }, enemy),
+  ).toBe(expected);
+});
+
 
 //testing useMove for for statement cards
 test('useMove works as expected for for statement cards', () => {
