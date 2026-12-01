@@ -3,6 +3,10 @@ Run `npm run dev`
 Navigate to the page that is listed there (should be something like `http://localhost:5173`)
 If you need to look at the card renders for debug purposes, open `<URL>/cardRenders.html` instead.
 
+# How to test
+Run `npm test`.
+You will need to install all npm dependencies under a proper node version (we used v26.13).
+
 # Mechanics explanation
 This game functions similarly to "Slay The Spire"
 You use your energy (circle in the bottom left) to cast spells (from your "card hand").
